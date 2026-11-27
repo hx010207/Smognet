@@ -90,7 +90,7 @@ Smognet/
 ├── paper/
 │   ├── main_final.tex                     # Final Scientific Reports LaTeX manuscript
 │   ├── main_final.bib                     # Verified bibliography
-│   └── main_final.pdf                     # Compiled 19-page manuscript PDF
+│   └── main_final.pdf                     # Compiled 20-page manuscript PDF
 └── docs/
     ├── DATA_PROVENANCE_AND_LICENSING.md   # Dataset origins, retrieval dates, and licenses
     └── SCIENTIFIC_AUDIT.md                # Phase 1 vs. Phase 2 blocker resolution audit
@@ -136,6 +136,6 @@ See [`docs/DATA_PROVENANCE_AND_LICENSING.md`](docs/DATA_PROVENANCE_AND_LICENSING
 
 ## Citation
 
-> Jain, H. S., R, A., & K N, A. *Smog Net: Strictly Causal Evaluation of a Multimodal Ensemble for PM2.5 Forecasting Under Telemetry Degradation in Delhi-NCR.* Manuscript prepared for *Scientific Reports* (2026). Code repository: `https://github.com/hx010207/Smognet`.
+> Harshit S Jain, Aayushi R, and Ambili K N (2026). *Smog Net: Strictly Causal Evaluation of a Multimodal Ensemble for PM2.5 Forecasting Under Telemetry Degradation in Delhi-NCR.* Manuscript prepared for *Scientific Reports*. Code repository: `https://github.com/hx010207/Smognet`.
 
 *A permanent archival DOI will be added here once a Zenodo deposit linked to the published release is minted.*
