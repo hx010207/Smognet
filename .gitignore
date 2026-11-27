@@ -39,10 +39,24 @@ venv.bak/
 *.env
 !.env.example
 
-# Large Raw Datasets (CPCB raw historical archives & chunk downloads)
-data/
+# Raw chunk downloads (exclude raw FIRMS chunks; whitelist verified Phase 2 CSVs)
+data/firms_raw_chunks/
 
-# Model checkpoints (whitelist primary_pipeline.pkl for reproducibility)
+# Local submission working directories & temporary scratch artifacts
+submission_final/
+submission_urgent_final/
+submission_final_v2/
+submission_FINAL_CLEARANCE/
+scratch/*.png
+/FIGURE_*.png
+!figures/FIGURE_*.png
+main.tex
+main.bib
+main.pdf
+results/latex_figures/
+results/FIGURE_1_architecture_diagram.png
+
+# Model checkpoints (exclude large binary pickles from new commits)
 *.pkl
 !results/primary_pipeline.pkl
 

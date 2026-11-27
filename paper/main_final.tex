@@ -1,0 +1,234 @@
+\documentclass[12pt, a4paper]{article}
+
+% Formatting per Nature Portfolio / Scientific Reports initial-submission guidelines
+% (A4, 12pt, 2.54 cm margins, double-spaced, line numbers)
+\usepackage[a4paper, margin=2.54cm]{geometry}
+\usepackage{setspace}
+\doublespacing
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage[hidelinks]{hyperref}
+\usepackage{caption}
+\usepackage{cite}
+\usepackage{lineno}
+
+\graphicspath{{figures/}}
+\setlength{\emergencystretch}{2em}
+
+\begin{document}
+\linenumbers
+
+\title{Smog Net: Strictly Causal Evaluation of a Multimodal Ensemble for PM\texorpdfstring{$_{2.5}$}{2.5} Forecasting Under Telemetry Degradation in Delhi-NCR}
+\author{
+Harshit S Jain$^{1}$, Aayushi R$^{1}$, and Ambili K N$^{2,*}$\\[4pt]
+{\footnotesize $^{1}$Department of Computer Science and Engineering, Faculty of Engineering \& Technology,}\\
+{\footnotesize JAIN (Deemed-to-be University), JAIN Global Campus, Jakkasandra Post,}\\
+{\footnotesize Kanakapura Main Road, Ramanagara District, Bengaluru, Karnataka 562112, India.}\\
+{\footnotesize $^{2}$CSE-CY, Dayananda Sagar Academy of Technology and Management, Bengaluru, Karnataka, India.}\\
+{\footnotesize $^{*}$Corresponding author: ambili-cysec@dsatm.edu.in}
+}
+\date{}
+\maketitle
+
+\section*{Abstract}
+Daily PM$_{2.5}$ forecasting in Delhi-NCR is complicated by winter stagnation, crop-residue burning and sensor outages. We evaluate a seven-learner Smog Net ensemble using forward-only preprocessing and expanding-window out-of-fold stacking with a 14-day embargo. Enforcing chronology reduced neural-branch weights: across five walk-forward folds (2016--2020), Smog Net achieved RMSE $44.81 \pm 15.60~\mu\text{g/m}^3$ ($R^2 = 0.700$), similar to tuned XGBoost ($44.83 \pm 18.01$) but worse than persistence ($41.02 \pm 7.48$). On a 301-day holdout, XGBoost had lower RMSE than Smog Net ($39.76$ vs.\ $42.10$), but the paired-loss difference was not significant (HAC Diebold--Mariano $p = 0.411$). At 50\% feature dropout, Smog Net's RMSE was $3.49~\mu\text{g/m}^3$ lower than median-imputed XGBoost (Holm-adjusted $p = 0.144$, not significant) and $32.15~\mu\text{g/m}^3$ lower than native-NaN XGBoost. Empirical conformal coverage fell from 93.4\% to 89.5\%. XGBoost led at three- and seven-day horizons. Adding NASA FIRMS features to a calendar flag reduced holdout RMSE by $0.16~\mu\text{g/m}^3$. The frozen Delhi model achieved positive $R^2$ across six cities using local NASA POWER reanalysis, but did not outperform persistence everywhere. These results show that chronological validation reduces the apparent benefit of multimodal stacking and identify conditions where simpler baselines remain competitive.
+
+\section*{Introduction}
+The Delhi National Capital Region (Delhi-NCR) experiences recurring, severe fine particulate matter (PM$_{2.5}$) episodes that pose acute public-health risks. Between October and February, daily mean PM$_{2.5}$ concentrations routinely exceed 300--500~$\mu\text{g/m}^3$, surpassing both the Indian National Ambient Air Quality Standard of 60~$\mu\text{g/m}^3$ and the World Health Organization 24-hour guideline of 15~$\mu\text{g/m}^3$ \cite{who2021guidelines}. These episodes arise from the interaction of seasonal emissions and basin meteorology: post-monsoon rice-paddy residue burning in upwind Punjab and Haryana (mid-October to mid-November) injects smoke plumes advected southeastward across the Indo-Gangetic Basin; winter radiational cooling lowers the planetary boundary layer while weak surface winds suppress ventilation; and elevated relative humidity promotes secondary aerosol formation.
+
+Operational forecasting in this airshed faces two under-examined methodological challenges. First, ambient monitoring pipelines suffer intermittent analyzer outages, calibration downtime, and communication dropouts that leave pollutant, meteorological, or neighboring-city inputs missing at forecast issue time, yet most Delhi PM$_{2.5}$ forecasting studies evaluate models solely on complete test records \cite{lakshmi2025,lakshmi2024,sreenivasulu2024}. Second, reported accuracies across the literature differ by an order of magnitude because of protocol choices—restricting evaluation to high-autocorrelation autumn--winter windows \cite{lakshmi2025}, reporting multi-step errors on min--max normalized $[0, 1]$ scales \cite{lakshmi2024}, applying Seasonal-Trend decomposition (STL) to station-level series \cite{sreenivasulu2024}, or performing gridded reanalysis spatial estimation rather than day-ahead forecasting \cite{dhandapani2023}. Even within chronological benchmarks, subtle violations of causality—such as bidirectional pre-split interpolation, full-series quantile thresholds, or non-causal blocked $K$-fold out-of-fold (OOF) stacking—can materially inflate apparent ensemble skill.
+
+This study began with the hypothesis that a seven-learner multimodal stacking ensemble (Smog Net), coupling tabular tree models with deep 14-day sequence networks, would outperform single-model baselines and provide superior resilience under telemetry degradation. However, enforcing strictly causal preprocessing (forward-only gap filling and training-only thresholds) and strictly chronological expanding-window OOF stacking with a 14-day embargo overturned several initial expectations. Rather than concealing those negative and nuanced findings, we report the complete causal investigation across five linked questions: (1) how a strictly chronological seven-learner stack compares against tuned single models, deep sequence networks, and persistence across five annual walk-forward folds; (2) whether stacking provides statistically defensible resilience under coherent random feature dropout and structured outages when evaluated with autocorrelation-robust tests; (3) how performance evolves across one-, three-, and seven-day horizons using the identical seven-learner architecture; (4) whether NASA FIRMS satellite active-fire detections improve accuracy and model-based attribution beyond a static calendar flag; and (5) how a frozen Delhi model transfers across six Indian cities when supplied with local NASA POWER MERRA-2 meteorological reanalysis. Together, these experiments establish what multimodal stacking genuinely contributes—and where simpler gradient-boosted trees or persistence remain preferable.
+
+\section*{Results}
+
+\subsection*{Primary walk-forward comparison and chronological stacking collapse}
+We evaluated the strictly causal seven-learner Smog Net pipeline (Figure~\ref{fig:architecture}) against 11 baselines across five expanding annual walk-forward folds spanning test years 2016 through 2020 (Table~\ref{tab:model_comparison}). Classical statistical baselines evaluated open-loop across each full test year without daily PM$_{2.5}$ lag updates—SARIMA ($97.14 \pm 26.45~\mu\text{g/m}^3$, $R^2 = -0.438$) and Prophet \cite{taylor2018prophet} ($90.41 \pm 67.30~\mu\text{g/m}^3$, $R^2 = -0.382$)—could not track episodic shocks without rolling day-ahead updating. Unregularized linear regression extrapolated catastrophically during the November 2016 Great Smog (fold RMSE $235.27~\mu\text{g/m}^3$), yielding a five-year mean RMSE of $79.12 \pm 87.58~\mu\text{g/m}^3$.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{FIGURE_1_architecture_diagram.png}
+\caption{Implemented strictly causal seven-learner Smog Net architecture. City-level daily CPCB-derived air-quality aggregates, NASA POWER MERRA-2 daily meteorological reanalysis, and—in the dedicated satellite ablation—NASA FIRMS MODIS active-fire detections undergo forward-only gap filling (\texttt{ffill}, limit 3 days) and feed parallel 37-feature tabular (40 with FIRMS) and 14-day $\times$ 18-channel sequence pipelines with training-only quantiles and scaling. All seven base learners are combined on the $\log(1+y)$ scale by a non-negative Ridge meta-learner ($\alpha = 10.0$) fitted to five-split expanding-window \texttt{TimeSeriesSplit} out-of-fold predictions with a 14-day temporal embargo and internal prefix early stopping, followed by $\exp(\cdot)-1$ inversion and split conformal uncertainty intervals.}
+\label{fig:architecture}
+\end{figure}
+
+One-day persistence proved to be the strongest overall walk-forward benchmark, achieving $41.02 \pm 7.48~\mu\text{g/m}^3$ RMSE ($R^2 = 0.741 \pm 0.036$) with the lowest inter-annual variance of any model. Among individual learned architectures, Gradient Boosting ($44.21 \pm 17.39~\mu\text{g/m}^3$, $R^2 = 0.710$) and BiLSTM with temporal attention ($44.36 \pm 14.42~\mu\text{g/m}^3$, $R^2 = 0.707$) achieved the lowest mean RMSE, closely followed by Optuna-tuned XGBoost ($44.83 \pm 18.01~\mu\text{g/m}^3$, lowest individual learned MAE at $27.07 \pm 9.12~\mu\text{g/m}^3$). Under strictly chronological expanding-window OOF stacking (\texttt{TimeSeriesSplit} with a 14-day embargo), the seven-learner Smog Net stack achieved $44.81 \pm 15.60~\mu\text{g/m}^3$ RMSE (MAE $29.98 \pm 11.77~\mu\text{g/m}^3$, $R^2 = 0.700 \pm 0.116$)—effectively tied with tuned XGBoost and trailing persistence.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Five-fold expanding walk-forward cross-validation on city-level daily Delhi PM$_{2.5}$ under strictly causal preprocessing (mean $\pm$ sample standard deviation across test years 2016--2020; $n = 366, 365, 365, 365, 183$ days). SARIMA and Prophet were evaluated open-loop across each test year; all other models issued rolling next-day forecasts.}
+\label{tab:model_comparison}
+\begin{tabular}{lccc}
+\toprule
+Model & RMSE ($\mu\text{g/m}^3$) & MAE ($\mu\text{g/m}^3$) & $R^2$ \\
+\midrule
+Persistence & \textbf{41.02 $\pm$ 7.48} & \textbf{25.85 $\pm$ 4.17} & \textbf{0.741 $\pm$ 0.036} \\
+SARIMA (open-loop) & 97.14 $\pm$ 26.45 & 73.35 $\pm$ 23.91 & $-0.438 \pm 0.464$ \\
+Prophet (open-loop) & 90.41 $\pm$ 67.30 & 55.57 $\pm$ 32.22 & $-0.382 \pm 1.659$ \\
+Linear Regression & 79.12 $\pm$ 87.58 & 35.09 $\pm$ 20.36 & $-0.330 \pm 2.362$ \\
+Random Forest & 45.49 $\pm$ 16.86 & 27.40 $\pm$ 9.27 & 0.694 $\pm$ 0.115 \\
+Gradient Boosting & 44.21 $\pm$ 17.39 & 27.19 $\pm$ 9.58 & 0.710 $\pm$ 0.125 \\
+Tuned XGBoost & 44.83 $\pm$ 18.01 & 27.07 $\pm$ 9.12 & 0.702 $\pm$ 0.133 \\
+Tabular MLP & 50.29 $\pm$ 26.55 & 31.84 $\pm$ 13.87 & 0.612 $\pm$ 0.287 \\
+Sequence LSTM & 55.86 $\pm$ 25.40 & 35.11 $\pm$ 13.88 & 0.534 $\pm$ 0.268 \\
+BiLSTM + Attention & 44.36 $\pm$ 14.42 & 28.01 $\pm$ 6.58 & 0.707 $\pm$ 0.086 \\
+CNN-BiLSTM + Attention & 48.08 $\pm$ 15.49 & 32.04 $\pm$ 9.50 & 0.653 $\pm$ 0.111 \\
+Smog Net (causal 7-learner stack) & 44.81 $\pm$ 15.60 & 29.98 $\pm$ 11.77 & 0.700 $\pm$ 0.116 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Inspecting the learned Ridge weights explains this outcome directly. On early expanding OOF prefixes (spanning 150--600 days), deep neural networks underfit relative to tree ensembles; as a result, the non-negative Ridge meta-learner assigned zero or near-zero weight to the neural branches across most folds (assigning zero weight to all four neural models in the 2019 fold and on the fixed chronological holdout, where learned weights were Random Forest $0.684$, Gradient Boosting $0.317$, XGBoost $0.099$, and $0.000$ for Tabular MLP, Sequence LSTM, BiLSTM-Attn, and CNN-BiLSTM-Attn; intercept $-0.408$). By contrast, a non-causal blocked \texttt{KFold(shuffle=False)} OOF protocol—which allows later training blocks to predict earlier blocks—assigned 38.9\% total weight to neural learners and lowered apparent walk-forward RMSE to $40.40~\mu\text{g/m}^3$ ($39.04~\mu\text{g/m}^3$ on the fixed holdout). On the strictly causal fixed chronological holdout ($n = 301$ days, 2019-09-05 to 2020-07-01; Figure~\ref{fig:forecast_vs_actual}), standalone tuned XGBoost achieved $39.76~\mu\text{g/m}^3$ RMSE ($R^2 = 0.792$, MAE $25.08$), numerically outperforming the causal Smog Net stack ($42.10~\mu\text{g/m}^3$, $R^2 = 0.767$, MAE $25.73$; Newey--West HAC Diebold--Mariano \cite{diebold1995} $p = 0.411$, n.s.), while both outperformed persistence ($45.59~\mu\text{g/m}^3$, $R^2 = 0.727$; Smog Net vs.\ persistence HAC DM $p = 0.060$).
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{FIGURE_2_test_window_forecast_vs_actual.png}
+\caption{Strictly causal seven-learner Smog Net next-day PM$_{2.5}$ forecasts versus observed city-level daily Delhi concentrations and persistence on the fixed chronological holdout window (2019-09-05 to 2020-07-01, $n = 301$ days), highlighting the autumn post-monsoon stubble-burning window (15 October to 15 November 2019).}
+\label{fig:forecast_vs_actual}
+\end{figure}
+
+\subsection*{Telemetry degradation and split conformal coverage}
+We next tested whether the causal seven-learner stack provides greater resilience than standalone tuned XGBoost when test inputs are randomly corrupted (50 Monte Carlo masks per level at 10\%, 25\%, and 50\% dropout on the $n = 301$ day holdout; Figure~\ref{fig:sensor_dropout}). Because strictly chronological OOF training collapsed all neural meta-weights to zero on the primary holdout, coherent joint tabular + sequence masking and tabular-only masking produced identical Smog Net predictions.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{FIGURE_3_sensor_dropout_degradation.png}
+\caption{Forecast degradation of the strictly causal seven-learner Smog Net versus tuned XGBoost under simulated random feature dropout on the fixed holdout ($n = 301$ days; 50 Monte Carlo masks per nonzero level, mean $\pm$ 95\% CI across masks). (a) Test RMSE under joint tabular + sequence masking and tabular-only masking (identical for the causal stack because chronological OOF assigned zero weight to sequence learners) versus median-imputed and native-NaN-routed XGBoost. (b) Mean RMSE advantage over median-imputed XGBoost with Holm--Bonferroni-adjusted two-sided Newey--West HAC Diebold--Mariano $p$-values ($N = 301$ test days, lag truncation $L = 5$).}
+\label{fig:sensor_dropout}
+\end{figure}
+
+Relative to median-imputed tuned XGBoost, Smog Net's mean RMSE difference shifted from $-2.34~\mu\text{g/m}^3$ at 0\% dropout ($42.10$ vs.\ $39.76~\mu\text{g/m}^3$; HAC DM $p = 0.411$) to $+0.43 \pm 0.33~\mu\text{g/m}^3$ at 10\% ($45.67$ vs.\ $46.10$; HAC DM $p = 0.846$, Holm-adjusted $p = 0.846$), $+2.49 \pm 0.36~\mu\text{g/m}^3$ at 25\% ($52.07$ vs.\ $54.56$; HAC DM $p = 0.194$, Holm $p = 0.388$), and $+3.49 \pm 0.29~\mu\text{g/m}^3$ at 50\% dropout ($62.76$ vs.\ $66.25$; unadjusted HAC DM $p = 0.048$, Holm-adjusted $p = 0.144$). Thus, while tree-ensemble blending showed a monotonically improving point trend under severe random corruption, the advantage over median-imputed XGBoost did not remain statistically significant after accounting for daily error autocorrelation and multiple comparisons. In contrast, both median-imputed models dramatically outperformed XGBoost relying on native missing-value routing, which degraded to $55.36$, $72.89$, and $94.91~\mu\text{g/m}^3$ at 10\%, 25\%, and 50\% dropout (a $+32.15 \pm 1.43~\mu\text{g/m}^3$ margin for Smog Net at 50\% dropout).
+
+Under five jointly masked structured outage scenarios, median-imputed XGBoost maintained lower RMSE than the causal stack during contiguous 3-day blackouts ($39.97$ vs.\ $42.32~\mu\text{g/m}^3$, HAC DM $p = 0.404$), contiguous 7-day blackouts ($41.15$ vs.\ $42.58~\mu\text{g/m}^3$, $p = 0.613$), Gurugram neighbor loss ($39.94$ vs.\ $41.87~\mu\text{g/m}^3$, $p = 0.553$), and NO$_2$ analyzer failure ($41.43$ vs.\ $43.24~\mu\text{g/m}^3$, $p = 0.595$). Only during total meteorological-input failure did Smog Net substantially outperform median-imputed XGBoost ($43.16$ vs.\ $48.69~\mu\text{g/m}^3$, $+5.53~\mu\text{g/m}^3$; HAC DM $p = 0.066$), reflecting Random Forest's lower sensitivity to missing meteorological splits.
+
+Split conformal prediction intervals \cite{lei2018conformal} calibrated on clean validation residuals ($n = 301$, 95\% quantile $q_{0.95} = 79.86~\mu\text{g/m}^3$, clean mean width $145.2~\mu\text{g/m}^3$) achieved 93.4\% empirical coverage (281/301 days) on clean test data—already slightly below the 95\% nominal target due to temporal distribution shift between the 2018--2019 calibration window and the 2019--2020 test window. Under random dropout, empirical coverage declined further to 93.0\% (10\%), 91.6\% (25\%), and 89.5\% (50\%, mean width $153.4~\mu\text{g/m}^3$).
+
+\subsection*{Multi-horizon forecasting with the consistent seven-learner pipeline}
+To eliminate architecture discrepancies across horizons, we evaluated the identical strictly causal seven-learner Smog Net stack alongside persistence and standalone tuned XGBoost across $t{+}1$, $t{+}3$, and $t{+}7$ day leads under five-fold expanding walk-forward validation (Figure~\ref{fig:multi_horizon}). At $t{+}1$, persistence led ($41.02 \pm 7.48~\mu\text{g/m}^3$, $R^2 = 0.741$) while Smog Net ($44.81 \pm 15.60$, $R^2 = 0.700$) and tuned XGBoost ($44.83 \pm 18.01$, $R^2 = 0.702$) were virtually tied. As lag-1 autocorrelation ($r \approx 0.86$) decayed at longer leads, persistence collapsed to $61.74 \pm 13.14~\mu\text{g/m}^3$ ($R^2 = 0.410$) at $t{+}3$ and $72.94 \pm 15.92~\mu\text{g/m}^3$ ($R^2 = 0.181$) at $t{+}7$. Both learned approaches outperformed persistence at multi-day leads, with Smog Net attaining $58.75 \pm 23.22~\mu\text{g/m}^3$ ($R^2 = 0.484$) at $t{+}3$ and $64.09 \pm 20.72~\mu\text{g/m}^3$ ($R^2 = 0.383$) at $t{+}7$. Crucially, however, standalone tuned XGBoost outperformed the causal seven-learner stack at both $t{+}3$ ($55.17 \pm 19.08~\mu\text{g/m}^3$, $R^2 = 0.547$) and $t{+}7$ ($57.44 \pm 14.55~\mu\text{g/m}^3$, $R^2 = 0.504$), confirming that multi-day predictive skill is driven by meteorological and seasonal features rather than chronological stacking.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{FIGURE_4_multi_horizon_forecasting.png}
+\caption{Five-fold expanding walk-forward RMSE and $R^2$ at $t{+}1$, $t{+}3$, and $t{+}7$ day horizons comparing persistence, standalone tuned XGBoost, and the identical strictly causal seven-learner Smog Net stack. Persistence dominates at $t{+}1$ but collapses by $t{+}7$, where standalone tuned XGBoost achieves the lowest RMSE ($57.44~\mu\text{g/m}^3$) and highest $R^2$ ($0.504$).}
+\label{fig:multi_horizon}
+\end{figure}
+
+\subsection*{Satellite active-fire augmentation and model-based attribution}
+To evaluate whether direct satellite fire detections improve upon the static 15 October--15 November calendar flag under strictly causal preprocessing, we retrieved 113{,}557 unique MODIS Standard Processing (\texttt{MODIS\_SP}) detections \cite{giglio2016modis} over Punjab and Haryana (113{,}545 within the 2015-01-01 to 2020-07-01 daily index) and tested three causal tuned XGBoost variants on the fixed holdout ($n = 301$ days). Replacing the calendar flag with three one-day-lagged FIRMS features (Model~B, 39 features) slightly worsened RMSE from $40.47~\mu\text{g/m}^3$ (Model~A, calendar flag only, $R^2 = 0.785$) to $40.73~\mu\text{g/m}^3$ ($R^2 = 0.782$). Combining both the calendar flag and FIRMS features (Model~C, 40 features) yielded a minimal RMSE reduction of $0.16~\mu\text{g/m}^3$ to $40.31~\mu\text{g/m}^3$ ($R^2 = 0.786$, MAE $24.82~\mu\text{g/m}^3$). Because all FIRMS features are lagged by one day relative to forecast issue day $t$ (predicting $t{+}1$ from day $t{-}1$ satellite passes), they respect operational satellite latency.
+
+TreeSHAP \cite{lundberg2017shap,lundberg2020treeshap} analysis of the combined causal XGBoost model (Figure~\ref{fig:shap_firms}) ranked lagged log fire radiative power (\texttt{firms\_log\_frp\_lag1}, 13th overall, mean $|\text{SHAP}| = 0.0195$ on the log scale) and the northwesterly transport index (\texttt{firms\_transport\_index}, $0.0115$) an order of magnitude above the binary calendar flag ($0.0017$). Evaluating a single-point model-based prediction contrast at the test-set median feature profile—perturbing fire features from zero activity ($76.62~\mu\text{g/m}^3$) to 90th-percentile harvest intensity (FRP $= 16{,}724~\text{MW}$, $1{,}113$ detections, $3.5~\text{m/s}$ northwesterly flow; $99.99~\mu\text{g/m}^3$)—produced a predicted next-day contrast of $+23.37~\mu\text{g/m}^3$. This represents learned model sensitivity rather than causally identified physical attribution, and the $0.16~\mu\text{g/m}^3$ holdout RMSE change demonstrates that satellite fire telemetry primarily enhances episode interpretability rather than year-round forecast error.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{FIGURE_5_shap_summary_firms_counterfactual.png}
+\caption{TreeSHAP global feature-importance beeswarm plots (top 15 features, log-scaled PM$_{2.5}$ target) on the strictly causal fixed holdout ($n = 301$ days) for tuned XGBoost. (a) Core 37-feature causal model without satellite fire telemetry. (b) Augmented 40-feature causal model incorporating NASA FIRMS MODIS active-fire features, where \texttt{firms\_log\_frp\_lag1} ranks 13th and \texttt{firms\_fire\_count\_lag1} ranks 15th.}
+\label{fig:shap_firms}
+\end{figure}
+
+\subsection*{Spatial transferability with local NASA POWER reanalysis}
+To test geographical generalization without placeholder weather approximations, we retrieved local daily NASA POWER MERRA-2 meteorological reanalysis records \cite{gelaro2017merra2,nasapower} (2015-01-01 to 2020-07-01; 2{,}009 days, zero missing values) for all six target cities, applied strictly forward-only gap filling (\texttt{ffill}, limit 3 days) and exact one-day lag alignment, and evaluated the frozen Delhi causal XGBoost model zero-shot against one-day persistence and a locally retrained city XGBoost model on each city's final 20\% chronological holdout (Table~\ref{tab:transferability}).
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\caption{Zero-shot transfer of the frozen Delhi causal XGBoost model versus one-day persistence and locally retrained XGBoost across six Indian cities using local NASA POWER MERRA-2 daily reanalysis (final 20\% chronological holdout per city; RMSE in $\mu\text{g/m}^3$).}
+\label{tab:transferability}
+\begin{tabular}{lcccccc}
+\toprule
+City (Region) & \shortstack{Test\\days} & \shortstack{Persistence\\RMSE ($R^2$)} & \shortstack{Frozen\\RMSE} & \shortstack{Frozen\\$R^2$} & \shortstack{Retrained\\RMSE} & \shortstack{Retrained\\$R^2$} \\
+\midrule
+Gurugram (NCR) & 314 & 38.15 (0.700) & \textbf{34.99} & \textbf{0.748} & 37.13 & 0.716 \\
+Lucknow (Central IGB) & 382 & 27.07 (0.777) & 24.72 & 0.814 & \textbf{22.91} & \textbf{0.840} \\
+Patna (Eastern IGB) & 310 & \textbf{28.26} (\textbf{0.844}) & 29.91 & 0.826 & 29.85 & 0.826 \\
+Hyderabad (Deccan Plateau) & 378 & \textbf{7.61} (\textbf{0.855}) & 12.64 & 0.599 & 8.23 & 0.830 \\
+Bengaluru (Southern Plateau) & 377 & \textbf{8.52} (\textbf{0.589}) & 11.99 & 0.187 & 8.88 & 0.554 \\
+Chennai (Coastal) & 379 & 16.80 (0.314) & 15.84 & 0.390 & \textbf{15.69} & \textbf{0.402} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Supplying local MERRA-2 reanalysis fundamentally altered the cross-city picture relative to preliminary placeholder-weather tests: frozen zero-shot $R^2$ was positive in every single city, including peninsular and coastal sites. Frozen Delhi XGBoost outperformed one-day persistence in Gurugram ($34.99$ vs.\ $38.15~\mu\text{g/m}^3$, $R^2 = 0.748$), Lucknow ($24.72$ vs.\ $27.07~\mu\text{g/m}^3$, $R^2 = 0.814$), and coastal Chennai ($15.84$ vs.\ $16.80~\mu\text{g/m}^3$, $R^2 = 0.390$). Conversely, frozen transfer degraded substantially relative to persistence in low-concentration plateau cities—Hyderabad ($12.64$ vs.\ $7.61~\mu\text{g/m}^3$, $R^2 = 0.599$ vs.\ $0.855$) and Bengaluru ($11.99$ vs.\ $8.52~\mu\text{g/m}^3$, $R^2 = 0.187$ vs.\ $0.589$)—and trailed persistence slightly in Patna ($29.91$ vs.\ $28.26~\mu\text{g/m}^3$). Local retraining improved RMSE in five of six cities (reducing Gurugram slightly less well than the larger Delhi training set, $37.13$ vs.\ $34.99~\mu\text{g/m}^3$), achieving the best overall accuracy in Lucknow ($22.91~\mu\text{g/m}^3$, $R^2 = 0.840$) and Chennai ($15.69~\mu\text{g/m}^3$, $R^2 = 0.402$), while one-day persistence remained strongest in Patna, Hyderabad, and Bengaluru.
+
+\subsection*{Context against published benchmarks}
+Table~\ref{tab:benchmarks} situates our strictly causal benchmarks alongside four published Delhi and Indian PM$_{2.5}$ studies. Because these studies differ fundamentally in target normalization, seasonal restriction, signal decomposition, or spatial estimation objectives, their reported errors are not directly comparable to year-round, raw-series, strictly causal physical-unit ($\mu\text{g/m}^3$) evaluation.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Context against published PM$_{2.5}$ modeling studies in Delhi and India. Metrics are not directly comparable across differing evaluation protocols.}
+\label{tab:benchmarks}
+\begin{tabular}{>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}p{4.0cm}}
+\toprule
+Study & Architecture & Reported metric & Protocol difference \\
+\midrule
+Lakshmi \& Krishnamoorthy (2025) \cite{lakshmi2025} & TL-LSTM-MHA & RMSE $5.80~\mu\text{g/m}^3$, $R^2 = 0.997$ & Restricted winter/post-monsoon window (2012--2022) with transfer learning \\
+Lakshmi \& Krishnamoorthy (2024) \cite{lakshmi2024} & BiConvLSTM-STA & RMSE $0.173$ & Hourly multi-step forecast evaluated on min--max normalized $[0,1]$ scale \\
+Sreenivasulu \& Mokesh Rayalu (2024) \cite{sreenivasulu2024} & STL-CNN-BiLSTM-AM & RMSE $2.9$--$4.6~\mu\text{g/m}^3$ & Station-level forecasting on STL-decomposed series (2019--2022) \\
+Dhandapani et al.\ (2023) \cite{dhandapani2023} & Stacking (XGB, RF, LGBM) & $R^2 = 0.77$ & Gridded MERRA-2 spatial estimation across India, not day-ahead forecasting \\
+\textbf{Smog Net (this work)} & Causal 7-learner OOF Ridge stack & RMSE $44.81 \pm 15.60~\mu\text{g/m}^3$, $R^2 = 0.700 \pm 0.116$ & Year-round city-level daily 5-fold expanding walk-forward, forward-only fill, chronological OOF (2016--2020) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section*{Discussion}
+Enforcing strict temporal causality across every stage of preprocessing, feature scaling, and meta-learning yielded an instructive methodological finding that differs sharply from conventional ensemble narratives. When out-of-fold stacking was constrained to strictly past-only expanding prefixes separated by a 14-day embargo, deep sequence networks (Sequence LSTM, BiLSTM with attention, and 1D-CNN--BiLSTM) underfit on short early prefixes and received zero meta-weight on the fixed holdout (and minimal weight across walk-forward folds). As a result, the seven-learner stack collapsed into a tree-dominated blend that matched tuned XGBoost in walk-forward validation ($44.81$ vs.\ $44.83~\mu\text{g/m}^3$), trailed one-day persistence at $t{+}1$ ($41.02~\mu\text{g/m}^3$), and trailed standalone tuned XGBoost on the clean fixed holdout ($42.10$ vs.\ $39.76~\mu\text{g/m}^3$) as well as at three- and seven-day horizons ($58.75$ vs.\ $55.17$ and $64.09$ vs.\ $57.44~\mu\text{g/m}^3$). Notably, non-causal blocked \texttt{KFold(shuffle=False)} OOF stacking artificially gave neural models 38.9\% weight and lowered apparent walk-forward RMSE by $4.4~\mu\text{g/m}^3$—demonstrating empirically how seemingly innocuous intra-training $K$-fold stacking can inflate the perceived value of multimodal deep ensembles on short environmental time series.
+
+Under simulated telemetry degradation, our causal evaluation also tempers strong claims of stacking resilience. Against median-imputed tuned XGBoost, the causal stack exhibited a monotonically improving point advantage as random dropout rose from 10\% ($+0.43~\mu\text{g/m}^3$) to 50\% ($+3.49 \pm 0.29~\mu\text{g/m}^3$) and a $+5.53~\mu\text{g/m}^3$ advantage under total meteorological-input failure; however, once daily forecast-error autocorrelation (Newey--West HAC, $L=5$) and Holm--Bonferroni multiple-comparison adjustment were applied, none of the pairwise differences over median-imputed XGBoost reached statistical significance ($p_{\text{Holm}} = 0.144$ at 50\% dropout; $p = 0.066$ for meteorological failure). What \emph{did} prove decisively important under severe missingness was explicit training-median imputation rather than native tree NaN routing (a $28$--$32~\mu\text{g/m}^3$ RMSE reduction at 50\% dropout). Likewise, split conformal prediction calibrated on clean historical residuals achieved 93.4\% clean test coverage and dropped to 89.5\% under 50\% dropout, confirming that static calibration quantiles do not preserve nominal 95\% coverage under temporal shift or telemetry loss.
+
+The satellite and cross-city experiments reinforce the importance of rigorous controls. Adding 113{,}545 NASA FIRMS MODIS active-fire detections to causal XGBoost improved holdout RMSE by only $0.16~\mu\text{g/m}^3$ when combined with the calendar flag (and slightly worsened RMSE when replacing it), even though TreeSHAP ranked lagged fire radiative power well above the calendar flag and produced a $+23.37~\mu\text{g/m}^3$ model-based prediction contrast at peak harvest intensity. In cross-city transfer, replacing placeholder weather with local NASA POWER MERRA-2 reanalysis eliminated the spurious negative $R^2$ previously seen in peninsular and coastal cities: frozen Delhi XGBoost achieved positive $R^2$ everywhere and beat persistence in Gurugram, Lucknow, and Chennai, whereas one-day persistence remained strongest in Patna, Hyderabad, and Bengaluru.
+
+Several limitations remain. First, the air-quality series consists of city-level daily aggregates ending on 1 July 2020 and does not test raw individual station streams, post-2020 emission regimes, or real-time operational latency. Second, meteorological inputs are $0.5^\circ \times 0.625^\circ$ MERRA-2 reanalysis estimates rather than in-situ urban weather-station measurements, and planetary boundary-layer height is proxied from surface temperature and wind speed rather than assimilated from ERA5 reanalysis. Third, because multi-year Delhi training records span only 3--5 years, expanding-window OOF prefixes are short for deep sequence architectures; multi-decade or multi-station pretraining may be required before neural branches reliably earn positive causal stacking weights. Fourth, synthetic Bernoulli dropout and block outages approximate but do not exhaust real-world analyzer drift and calibration failures. In operational practice today, our evidence favors a well-tuned, median-imputed gradient-boosted tree model for multi-day Delhi-NCR forecasting, paired with one-day persistence as an indispensable short-lead baseline and adaptive conformal recalibration for uncertainty quantification.
+
+\section*{Methods}
+
+\subsection*{Data provenance}
+City-level daily pollutant aggregates (PM$_{2.5}$, PM$_{10}$, NO, NO$_2$, NO$_x$, NH$_3$, CO, SO$_2$, O$_3$, benzene, toluene, and xylene; \texttt{city\_day.csv}, 2015-01-01 to 2020-07-01) were obtained from the \emph{Air Quality Data in India (2015--2020)} dataset curated by Rohan Rao on Kaggle \cite{rao2020aqi} (compiled from Central Pollution Control Board, Government of India monitoring records; distributed under CC0 1.0 Public Domain) and accessed via its public mirror (\url{https://github.com/adityarc19/aqi-india}). The Delhi subset contains 2{,}009 daily records (2 missing PM$_{2.5}$ days, 77 PM$_{10}$, 2 NO$_2$, 110 SO$_2$, 84 O$_3$); Gurugram contributes 1{,}679 raw daily records from 2015-11-27 onward, alongside five additional transfer cities (Lucknow, Patna, Hyderabad, Bengaluru, and Chennai).
+
+Daily meteorological reanalysis variables (mean, maximum, and minimum 2-m temperature, 2-m relative humidity, 10-m wind speed and direction, and bias-corrected precipitation) were retrieved from the NASA Langley Research Center Prediction of Worldwide Energy Resources (POWER) Source Native Resolution Daily Data API (\url{https://power.larc.nasa.gov/api/temporal/daily/point}, Renewable Energy \texttt{RE} community, backed by $0.5^\circ \times 0.625^\circ$ MERRA-2 reanalysis \cite{gelaro2017merra2,nasapower}) for Delhi ($28.6139^\circ\text{N}, 77.2090^\circ\text{E}$; retrieved 17 September 2026) and individually at the coordinates of all six transfer cities (retrieved 27 November 2026; 2{,}009 complete daily records per city, zero missing values). MODIS Standard Processing (\texttt{MODIS\_SP}, Terra and Aqua) active-fire detections \cite{giglio2016modis} were retrieved via the NASA FIRMS Area API across Punjab and Haryana ($73.8$--$77.6^\circ\text{E}$, $27.5$--$32.5^\circ\text{N}$) in 402 five-day chunks, deduplicated (113{,}557 unique detections; 113{,}545 within 2015-01-01 to 2020-07-01), and aggregated by acquisition date into daily fire count and total fire radiative power (FRP, MW).
+
+\subsection*{Strictly causal preprocessing and feature engineering}
+To prevent future-to-past leakage at forecast issue day $t$, short gaps ($\le 3$~days) were filled strictly forward-only via last-observation-carried-forward (\texttt{ffill(limit=3)}); rows with remaining missing target PM$_{2.5}$ were dropped. Thirty-seven core tabular features predict $y_{t+h}$ ($h \in \{1, 3, 7\}$): eight calendar/event indicators (month, cyclical day-of-year sine/cosine, day of week, weekend, 15 October--15 November stubble-burning flag, $\pm 2$-day Diwali windows, and the 2020-03-25 to 2020-06-08 COVID-19 lockdown flag), one previous-day severe-AQI flag, eight pollutant lags (PM$_{2.5}$ at lags 1, 2, 3, 7; PM$_{10}$ and NO$_2$ at lags 1, 3), four backward-looking rolling PM$_{2.5}$ statistics (3- and 7-day mean and standard deviation ending at day $t$), seven MERRA-2 reanalysis meteorological features (wind speed, sine/cosine wind direction, humidity, temperature, lagged temperature, and a binary low-temperature/low-wind inversion proxy), six Gurugram neighbor lags and Delhi--Gurugram gradients (falling back to Delhi prior to late 2015), and three interaction terms (\texttt{stubble\_x\_windspeed}, \texttt{humidity\_x\_tempdrop}, \texttt{upwind\_stubble\_transport}).
+
+In every fold and split, the 25th-percentile thresholds defining \texttt{temp\_inversion\_proxy}, all imputation medians, and all \texttt{StandardScaler} parameters were fitted exclusively on training indices and applied frozen to validation and test splits for \emph{both} the 37-feature tabular pipeline and the parallel 14-day $\times$ 18-channel sequence tensor ending at day $t$. In the satellite-fire ablation, three one-day-lagged FIRMS features expand the tabular set to 40 features: \texttt{firms\_fire\_count\_lag1}, \texttt{firms\_log\_frp\_lag1} $= \log(1 + \text{FRP}_{t-1})$, and a northwesterly transport index aligned to $305^\circ$:
+\begin{equation}
+I_{\text{trans}}(t) = \log\!\left(1 + \text{FRP}_{t-1}\right) \cdot \max\!\left(0, \cos\Delta\theta_t\right) \cdot \text{WS}_{10\text{m},t},
+\end{equation}
+where $\Delta\theta_t$ is the minimal angular difference between 10-m wind direction and $305^\circ$.
+
+\subsection*{Model architecture and chronological stacking}
+All learned models predict $z_{t+h} = \log(1 + y_{t+h})$ under squared-error loss and invert forecasts via $\hat{y}_{t+h} = \max(1.0, \exp(\hat{z}_{t+h}) - 1)$. Smog Net combines seven base learners: (1) Optuna-tuned \cite{akiba2019optuna} XGBoost \cite{chen2016xgboost} (239 trees, max depth 4, learning rate 0.067, subsample 0.78, colsample 0.76, $\lambda = 0.71$); (2) Random Forest \cite{breiman2001rf} (150 trees, max depth 12); (3) Gradient Boosting \cite{friedman2001gbm} (150 trees, max depth 5, learning rate 0.05); (4) Tabular MLP (128--64--32 units, LayerNorm, dropout 0.2); (5) two-layer Sequence LSTM \cite{hochreiter1997lstm} (hidden size 48); (6) Optuna-tuned two-layer BiLSTM with temporal attention (hidden size 96, dropout 0.105, learning rate $8.1 \times 10^{-4}$); and (7) 1D-CNN--BiLSTM with temporal attention (two 64-channel Conv1d layers + 96-unit BiLSTM).
+
+Meta-learner training uses strictly chronological expanding-window OOF predictions generated via \texttt{TimeSeriesSplit} (5 splits when $n_{\text{train}} \ge 450$, 3 splits on the 297-day Fold~1 prefix) with a 14-day temporal embargo (\texttt{gap=14}) preventing sequence-window overlap between OOF training prefixes and OOF validation blocks. Inside each OOF split, PyTorch models reserve the final 15\% of the OOF training prefix for early stopping without accessing the OOF validation block. A non-negative $L_2$-regularized Ridge meta-learner ($\alpha = 10.0$) is fitted to the strictly causal OOF predictions.
+
+\subsection*{Evaluation protocol and statistical analysis}
+Primary and multi-horizon ($t{+}1, t{+}3, t{+}7$) evaluations use five-fold expanding walk-forward validation across test years 2016--2020 (test sizes $n = 366, 365, 365, 365, 183$ days). Sensor degradation, conformal calibration, and FIRMS ablations use the fixed chronological holdout after the 14-day burn-in: training 2015-01-15 to 2018-11-07 ($n = 1{,}393$), validation 2018-11-08 to 2019-09-04 ($n = 301$), and test 2019-09-05 to 2020-07-01 ($n = 301$). Spatial transfer evaluates each city's final 20\% chronological holdout ($n = 310$--$382$ days) using Delhi's frozen training thresholds and medians for zero-shot transfer and city-specific training splits (first 80\%) for local retraining.
+
+Random sensor dropout applies 50 independent Bernoulli masks (seeds $42 + 137i$) at 10\%, 25\%, and 50\% rates under coherent joint tabular + sequence masking and tabular-only masking. To avoid pseudo-replication across masks and account for serial correlation in daily pollution errors, statistical significance is assessed at the day level ($N = 301$) via two-sided Diebold--Mariano tests \cite{diebold1995} on mask-averaged daily squared-error loss differentials using a Newey--West Bartlett HAC variance estimator (lag truncation $L = 5$), with Holm--Bonferroni adjustment across the three nonzero dropout levels. Split conformal intervals \cite{lei2018conformal} compute $q_{0.95} = \text{Quantile}_{\lceil (n_{\text{val}}+1)\cdot 0.95\rceil / n_{\text{val}}}(|y_{\text{val}} - \hat{y}_{\text{val}}|)$ on clean validation residuals and report empirical test coverage.
+
+\section*{Data Availability}
+City-level daily air-quality aggregates (\path{city_day.csv}) compiled from Central Pollution Control Board (CPCB) records are publicly available from the Kaggle \emph{Air Quality Data in India (2015--2020)} dataset curated by Rohan Rao (\url{https://www.kaggle.com/datasets/rohanrao/air-quality-data-in-india}, CC0 1.0 Public Domain) and mirrored at \url{https://github.com/adityarc19/aqi-india}. Daily MERRA-2 meteorological reanalysis records for Delhi and all six transfer cities were retrieved from the NASA Langley Research Center POWER Project (\url{https://power.larc.nasa.gov/}). Satellite active-fire detections were retrieved from NASA FIRMS (\url{https://firms.modaps.eosdis.nasa.gov/}). All redistributed Phase~2 datasets (\path{data/city_day.csv}, \path{data/nasa_power_delhi.csv}, \path{data/nasa_power_cities/}, and \path{data/firms_punjab_haryana_daily_2015_2020.csv}) and verified results (\path{results/FINAL_RESULTS_LEDGER.csv}) are publicly available in the GitHub repository (\url{https://github.com/hx010207/Smognet}, release tag \texttt{v2.0.0}). No permanent Zenodo DOI has yet been minted.
+
+\section*{Code Availability}
+The complete strictly causal Phase~2 software pipeline (\path{reproducibility/run_causal_phase2_pipeline.py}), figure-generation script, and pinned environment specification (\path{requirements.txt}, Python 3.10.11) are publicly available at \url{https://github.com/hx010207/Smognet} (release tag \texttt{v2.0.0}) under the MIT License.
+
+\section*{Acknowledgements}
+We acknowledge the Central Pollution Control Board (CPCB), Government of India, and Rohan Rao for compiling and distributing the public-domain Indian air-quality dataset; the NASA Langley Research Center POWER Project (funded through the NASA Earth Science/Applied Science Program) for MERRA-2 meteorological reanalysis data; and NASA's Land, Atmosphere Near real-time Capability for EOS (LANCE) / Fire Information for Resource Management System (FIRMS), operated by NASA's Earth Science Data and Information System (ESDIS), for MODIS active-fire observations.
+
+\section*{Author Contributions}
+Harshit S Jain: conceptualization, methodology, software, formal analysis, writing -- original draft. Aayushi R: data curation, validation, investigation, writing -- review and editing. Ambili K N: supervision, project administration, writing -- review and editing.
+
+\section*{Funding}
+No external grant funding has been declared at this stage; final funding confirmation from all authors is pending prior to journal submission.
+
+\section*{Competing Interests}
+The authors declare no competing interests.
+
+\bibliographystyle{naturemag}
+\bibliography{main_final}
+
+\end{document}

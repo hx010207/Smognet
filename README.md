@@ -1,159 +1,141 @@
-# Smog Net: Multimodal Physically Motivated Ensemble for Day-Ahead PM2.5 Forecasting in the Delhi-NCR Airshed
+# Smog Net: Strictly Causal Evaluation of a Multimodal Ensemble for PM2.5 Forecasting Under Telemetry Degradation in Delhi-NCR
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Python 3.10](https://img.shields.io/badge/python-3.10-blue.svg)](https://www.python.org/downloads/release/python-31011/)
-[![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.XXXXXXX-blue)](https://doi.org/10.5281/zenodo.XXXXXXX)
+[![Python 3.10.11](https://img.shields.io/badge/python-3.10.11-blue.svg)](https://www.python.org/downloads/release/python-31011/)
 
-## Overview
-
-**Smog Net** is a physically motivated stacked hybrid forecasting ensemble designed for day-ahead particulate matter ($\text{PM}_{2.5}$) prediction in the Delhi National Capital Region (NCR), Indo-Gangetic Basin. The architecture combines gradient-boosted decision trees (Tuned XGBoost, Random Forest, Gradient Boosting) for non-linear atmospheric chemical relationships, deep sequence neural networks (BiLSTM with temporal attention, Tabular MLP) for autoregressive memory and multi-day stagnation, and a 5-fold Out-Of-Fold (OOF) non-negative Ridge meta-learner that blends base model predictions without single-model weight inflation. Evaluated across a 2,009-day historical record (2015-01-01 to 2020-07-01) capturing natural shock experiments (the 2016 Great Smog and the 2020 national COVID-19 lockdown), Smog Net achieves an expanding 5-fold walk-forward RMSE of **$40.40 \pm 12.80\ \mu\text{g/m}^3$** ($R^2 = 0.7565 \pm 0.0751$, $\text{MAE} = 25.68 \pm 7.28\ \mu\text{g/m}^3$), which is statistically indistinguishable from a standalone tuned XGBoost baseline ($40.43\ \mu\text{g/m}^3$; $p = 0.1315$ paired $t$-test, $p = 0.2288$ Diebold-Mariano). Rather than claiming point-forecast superiority on pristine inputs, Smog Net's primary empirical contribution is its **proven resilience under sensor degradation and telemetry outages**: across 50 Monte Carlo random corruption masks per level, the ensemble's error buffer over median-imputed XGBoost widens from **$+1.39\ \mu\text{g/m}^3$** (0% dropout) to **$+3.92 \pm 0.23\ \mu\text{g/m}^3$** (10% dropout, $p = 3.93 \times 10^{-35}$), **$+6.40 \pm 0.23\ \mu\text{g/m}^3$** (25% dropout, $p = 1.15 \times 10^{-45}$), and **$+9.28 \pm 0.16\ \mu\text{g/m}^3$** at 50% catastrophic dropout ($p = 4.63 \times 10^{-61}$), expanding up to **$+43.06 \pm 1.13\ \mu\text{g/m}^3$** over native missing value routing.
+> **Phase 2 Release Notice:** This repository hosts the scientifically validated, strictly causal **Phase 2** implementation, verified results ledger (`results/FINAL_RESULTS_LEDGER.csv`), genuine six-city NASA POWER MERRA-2 reanalysis datasets, and final manuscript (`paper/main_final.pdf`). Phase 2 supersedes earlier Phase 1 scripts and metrics (which used bidirectional pre-split interpolation, blocked `KFold` stacking, and placeholder transfer meteorology).
 
 ---
 
-## Key Experimental Results
+## Research Overview
 
-| Metric Dimension | Smog Net Multimodal Ensemble | Comparator Baseline | Statistical Test & Significance |
-| :--- | :--- | :--- | :--- |
-| **Clean 5-Fold Walk-Forward** | **$\text{RMSE} = 40.40 \pm 12.80\ \mu\text{g/m}^3$**<br>$\text{MAE} = 25.68 \pm 7.28\ \mu\text{g/m}^3$<br>$R^2 = 0.7565 \pm 0.0751$ | Tuned XGBoost: $40.43\ \mu\text{g/m}^3$<br>Random Forest: $43.91\ \mu\text{g/m}^3$<br>BiLSTM-Attn: $48.24\ \mu\text{g/m}^3$ | Diebold-Mariano $p = 0.2288$ (n.s.)<br>Paired $t$-test $p = 0.1315$ (n.s.)<br>*Point superiority is disclaimed* |
-| **Sensor Dropout (10%)** | **$\text{RMSE} = 42.11 \pm 0.49\ \mu\text{g/m}^3$** | XGBoost (Imputed): $46.03 \pm 0.68$<br>XGBoost (NaN): $55.15 \pm 0.84$ | Buffer: **$+3.92 \pm 0.23\ \mu\text{g/m}^3$** ($p = 3.93 \times 10^{-35}$)<br>Wilcoxon $p = 7.55 \times 10^{-10}$ |
-| **Sensor Dropout (25%)** | **$\text{RMSE} = 46.67 \pm 0.52\ \mu\text{g/m}^3$** | XGBoost (Imputed): $53.08 \pm 0.66$<br>XGBoost (NaN): $74.22 \pm 1.11$ | Buffer: **$+6.40 \pm 0.23\ \mu\text{g/m}^3$** ($p = 1.15 \times 10^{-45}$)<br>Wilcoxon $p = 7.55 \times 10^{-10}$ |
-| **Sensor Dropout (50%)** | **$\text{RMSE} = 56.03 \pm 0.63\ \mu\text{g/m}^3$** | XGBoost (Imputed): $65.31 \pm 0.71$<br>XGBoost (NaN): $99.09 \pm 0.89$ | Buffer: **$+9.28 \pm 0.16\ \mu\text{g/m}^3$** ($p = 4.63 \times 10^{-61}$)<br>NaN Buffer: **$+43.06 \pm 1.13\ \mu\text{g/m}^3$** |
-| **Multi-Horizon Disclosure** | $t+1$: $43.34\ \mu\text{g/m}^3$<br>**$t+3$: $59.76\ \mu\text{g/m}^3$** ($R^2 = 0.46$)<br>**$t+7$: $58.09\ \mu\text{g/m}^3$** ($R^2 = 0.50$) | $t+1$ Persistence: **$41.02\ \mu\text{g/m}^3$**<br>$t+3$ Persistence: $61.74\ \mu\text{g/m}^3$<br>$t+7$ Persistence: $72.93\ \mu\text{g/m}^3$ ($R^2 = 0.18$) | **Honest disclosure**: Persistence wins at $t+1$ ($r \approx 0.86$). Smog Net dominates at multi-day leads ($+14.84\ \mu\text{g/m}^3$ at $t+7$). |
-| **Spaceborne Fire Attribution** | Ground: $39.16\ \mu\text{g/m}^3$<br>**Ground + Satellite: $39.13\ \mu\text{g/m}^3$** | 113,557 NASA FIRMS active fire pixels (Punjab/Haryana MODIS FRP) | TreeSHAP isolates **$+17.80\ \mu\text{g/m}^3$** next-day surge during peak harvest fires. |
-| **Regional Transferability** | **Gurugram**: $R^2 = 0.5651$ (336 days)<br>**Lucknow**: $R^2 = 0.5401$ (402 days)<br>**Patna**: $R^2 = 0.7276$ (372 days) | **Bengaluru**: $R^2 = -0.5284$ (Shift)<br>**Chennai**: $R^2 = -0.0784$ (Shift)<br>**Hyderabad**: $R^2 = 0.2013$ | Positive physical boundary finding: Frozen Delhi model transfers across Indo-Gangetic Basin, fails outside it. |
+Forecasting daily fine particulate matter ($\text{PM}_{2.5}$) in the Delhi National Capital Region (Delhi-NCR) is complicated by severe winter boundary-layer stagnation, post-monsoon agricultural crop-residue burning in upwind Punjab and Haryana, and frequent monitoring telemetry outages. We evaluate **Smog Net**, a seven-learner multimodal stacking ensemble combining three tree-based models, a tabular neural network, and three 14-day sequence networks via a non-negative Ridge meta-learner ($\alpha = 10.0$), under strictly causal protocols across 2015–2020 daily records:
+
+- **Strictly causal preprocessing:** Forward-only gap filling (`ffill(limit=3)`) with training-only 25th-percentile inversion thresholds, training-only medians, and training-only `StandardScaler` applied identically to both the 37-feature tabular pipeline and the 14-day $\times$ 18-channel sequence pipeline.
+- **Strictly chronological OOF stacking:** Five-split expanding-window `TimeSeriesSplit` out-of-fold (OOF) predictions with a **14-day temporal embargo** (`gap=14`) preventing sequence-window overlap, and internal 15% prefix early stopping for all PyTorch base learners.
+- **Telemetry degradation & statistical rigor:** 50 Monte Carlo random dropout masks (0%, 10%, 25%, 50%) and 5 jointly masked structured outage scenarios evaluated on the fixed 301-day holdout using day-level **Newey–West HAC Diebold–Mariano tests ($L = 5$)** with **Holm–Bonferroni** multiple-comparison adjustment, plus split conformal prediction intervals.
+- **Consistent 7-learner multi-horizon evaluation:** $t+1$, $t+3$, and $t+7$ day expanding walk-forward validation using the identical causal seven-learner architecture alongside persistence and tuned XGBoost.
+- **NASA FIRMS satellite active-fire ablation:** 113,545 daily-aligned MODIS Standard Processing (`MODIS_SP`) active-fire detections over Punjab and Haryana, evaluated via a three-model causal XGBoost ablation and TreeSHAP model-based prediction contrast.
+- **Six-city geographical transfer:** Evaluated with genuine city-specific NASA POWER MERRA-2 daily meteorological reanalysis (2,009 days, zero missing values per city) across Gurugram, Lucknow, Patna, Hyderabad, Bengaluru, and Chennai.
+
+---
+
+## Final Verified Phase 2 Results
+
+All values below are cross-checked directly against [`results/FINAL_RESULTS_LEDGER.csv`](results/FINAL_RESULTS_LEDGER.csv) and [`reproducibility/phase2_causal_results.json`](reproducibility/phase2_causal_results.json).
+
+| Experiment | Final Verified Phase 2 Result |
+|---|---:|
+| **Smog Net walk-forward RMSE (5-fold, 2016–2020)** | **44.81 ± 15.60 µg/m³** ($R^2 = 0.700 \pm 0.116$) |
+| **Tuned XGBoost walk-forward RMSE** | **44.83 ± 18.01 µg/m³** ($R^2 = 0.702 \pm 0.133$) |
+| **Persistence walk-forward RMSE** | **41.02 ± 7.48 µg/m³** ($R^2 = 0.741 \pm 0.036$) |
+| **Fixed-holdout Smog Net RMSE ($n = 301$ days)** | **42.10 µg/m³** ($R^2 = 0.767$) |
+| **Fixed-holdout Tuned XGBoost RMSE ($n = 301$ days)** | **39.76 µg/m³** ($R^2 = 0.792$; HAC DM $p = 0.411$, n.s.) |
+| **50% dropout advantage over median-imputed XGBoost** | **+3.49 ± 0.29 µg/m³** (unadjusted HAC $p = 0.048$) |
+| **Holm-adjusted 50% dropout $p$-value (vs. imputed XGBoost)** | **$p = 0.144$ (not statistically significant)** |
+| **50% dropout advantage over native-NaN XGBoost** | **+32.15 ± 1.43 µg/m³** (62.76 vs. 94.91 µg/m³) |
+| **Clean split-conformal empirical coverage (95% nominal)** | **93.4%** (width 145.2 µg/m³, $q_{0.95} = 79.86$ µg/m³) |
+| **50% dropout split-conformal empirical coverage** | **89.5%** (width 153.4 µg/m³) |
+| **Multi-horizon $t+3$ / $t+7$ RMSE (XGBoost vs. Smog Net vs. Pers.)** | **55.17 / 57.44** vs. 58.75 / 64.09 vs. 61.74 / 72.94 µg/m³ |
+| **FIRMS ablation RMSE (Calendar / FIRMS-only / Combined)** | **40.47 / 40.73 / 40.31 µg/m³** ($-0.16$ µg/m³ combined gain) |
+| **Six-city zero-shot frozen Delhi XGBoost $R^2$ (real NASA POWER)** | Positive in all 6 cities (**0.187 to 0.826**); beats persistence in Gurugram, Lucknow, Chennai |
+
+> **Key Scientific Takeaway:** Enforcing strict chronological stacking caused the four neural base learners to receive zero meta-weight on the primary fixed holdout (and minimal weight across walk-forward folds), collapsing the ensemble into a tree-dominated blend (Random Forest 0.684, Gradient Boosting 0.317, XGBoost 0.099). The +3.49 µg/m³ advantage over median-imputed XGBoost at 50% dropout was **not statistically significant** after Holm–Bonferroni correction ($p_{\text{Holm}} = 0.144$). Explicit training-median imputation (rather than native tree NaN routing) delivered the largest resilience gain (+32.15 µg/m³ at 50% dropout), while standalone tuned XGBoost led at multi-day horizons ($t+3$ and $t+7$).
+
+---
+
+## Architecture
+
+Smog Net stacks **seven** base learners trained on $\log(1 + \text{PM}_{2.5})$ targets with $\max(1.0, \exp(\hat{z}) - 1)$ inversion:
+
+1. **Tuned XGBoost** (Optuna HPO: 239 trees, max depth 4, lr 0.067) — 37 tabular features
+2. **Random Forest** (150 trees, max depth 12) — 37 tabular features
+3. **Gradient Boosting** (150 trees, max depth 5, lr 0.05) — 37 tabular features
+4. **Tabular MLP** (128–64–32 units, LayerNorm, dropout 0.2) — standardized 37 tabular features
+5. **Sequence LSTM** (2-layer unidirectional, hidden size 48) — 14-day $\times$ 18-channel tensor
+6. **BiLSTM + Temporal Attention** (Optuna HPO: 2-layer, hidden size 96) — 14-day $\times$ 18-channel tensor
+7. **1D-CNN–BiLSTM + Temporal Attention** (Conv1d$\times$2 [64 ch] + BiLSTM [96]) — 14-day $\times$ 18-channel tensor
+
+Predictions are combined by a **non-negative Ridge meta-learner** ($\alpha = 10.0$) fitted to strictly chronological `TimeSeriesSplit` OOF predictions with a 14-day embargo. Because deep sequence learners underfit relative to trees on short expanding OOF prefixes, all four neural branches received `0.0` weight on the primary fixed holdout; neural components are therefore not presented as demonstrating superior predictive accuracy.
 
 ---
 
 ## Repository Structure
 
 ```text
-smognet/
-├── data_loader.py                 # CPCB & NASA POWER data pipeline and chronological split generators
-├── features.py                    # Tabular (37), FIRMS satellite (40), and 3D sequence feature engineering
-├── models.py                      # Tree, neural sequence (BiLSTM-Attn, TabularMLP), and OOF Ridge meta-learner
-├── evaluate.py                    # Statistical metrics, split conformal prediction, and TreeSHAP explainability
-├── phase2_pipeline.py             # Optuna hyperparameter optimization routines across base learners
-├── phase_b_and_baselines.py       # Baselines (SARIMA, Prophet), multi-horizon (t+1..t+7), and spatial transfer
-├── run_enhanced_dropout_experiments.py # 50-mask Monte Carlo sensor degradation suite
-├── firms_evaluation.py            # NASA FIRMS MODIS active fire evaluation and counterfactual attribution
-├── generate_all_publication_results.py # Generates 300 DPI publication figures and structured CSV tables
-├── generate_evaluation_ledger.py  # Builds the master evaluation_ledger.csv single source of truth
-├── run_all.py                     # Master execution runner reproducing full experimental suite
-├── diagnose_4011_vs_4043.py       # Diagnostic script reconciling standalone CPU vs GPU XGBoost baseline
-├── diagnose_3904_vs_3916.py       # Diagnostic script reconciling 20/25 vs 25/30 neural training epochs
-├── scripts/
-│   └── verify_metric_consistency.py # Automated pre-submission audit asserting cross-file concordance
-├── results/                       # Publication-ready figures (300 DPI) and structured CSV/JSON data
-│   ├── 01_model_comparison/       # Walk-forward charts, radar ranking, comparison tables
-│   ├── 02_feature_analysis/       # Feature group ablations, TreeSHAP beeswarm, joint interactions
-│   ├── 03_forecast_visualization/ # Time series forecasts, multi-horizon curves, conformal intervals
-│   ├── 04_spatial_generalization/ # Zero-shot cross-city transfer bars, Indo-Gangetic coordinate map
-│   ├── 05_robustness/             # 50-mask Monte Carlo degradation curves, realistic outage scenarios
-│   ├── 06_literature_context/     # Audited literature benchmark tables and verified DOI citations
-│   ├── 07_computational/          # Training times, per-sample inference latencies, hardware specs
-│   └── primary_pipeline.pkl       # Saved trained pipeline checkpoint (31.5 MB) for instant evaluation
-├── evaluation_ledger.csv          # Comprehensive ledger of all 21 manuscript metrics (M01-M18, V01-V03)
-├── table1_model_comparison.md     # Manuscript Table 1 and full multi-table breakdown
-├── manuscript_summary.md          # Complete research paper summary prepared for Scientific Reports
-├── summary.md                     # Executive orientation summary for the project
-└── requirements.txt               # Pinned Python package dependencies
+Smognet/
+├── README.md                              # Phase 2 research overview and reproduction guide
+├── LICENSE                                # MIT License
+├── requirements.txt                       # Pinned Python 3.10.11 dependencies
+├── best_params.json                       # Optuna-tuned XGBoost & BiLSTM hyperparameters
+├── data_loader.py / features.py / models.py / evaluate.py  # Core library modules
+├── reproducibility/
+│   ├── run_causal_phase2_pipeline.py      # Master strictly causal Phase 2 execution script
+│   ├── generate_figure1_7learner.py       # 300 DPI 7-learner architecture diagram generator
+│   └── phase2_causal_results.json         # Complete verified Phase 2 numerical outputs
+├── results/
+│   └── FINAL_RESULTS_LEDGER.csv           # 30-entry canonical results ledger
+├── figures/
+│   ├── FIGURE_1_architecture_diagram.png
+│   ├── FIGURE_2_test_window_forecast_vs_actual.png
+│   ├── FIGURE_3_sensor_dropout_degradation.png
+│   ├── FIGURE_4_multi_horizon_forecasting.png
+│   └── FIGURE_5_shap_summary_firms_counterfactual.png
+├── data/
+│   ├── README.md                          # Detailed data provenance & licensing
+│   ├── city_day.csv                       # City-level daily CPCB aggregates (Kaggle CC0 1.0)
+│   ├── nasa_power_delhi.csv               # NASA POWER MERRA-2 daily reanalysis (Delhi)
+│   ├── nasa_power_cities/                 # NASA POWER MERRA-2 daily reanalysis (6 cities)
+│   └── firms_punjab_haryana_daily_2015_2020.csv  # Aggregated MODIS active-fire counts & FRP
+├── paper/
+│   ├── main_final.tex                     # Final Scientific Reports LaTeX manuscript
+│   ├── main_final.bib                     # Verified bibliography
+│   └── main_final.pdf                     # Compiled 19-page manuscript PDF
+└── docs/
+    ├── DATA_PROVENANCE_AND_LICENSING.md   # Dataset origins, retrieval dates, and licenses
+    └── SCIENTIFIC_AUDIT.md                # Phase 1 vs. Phase 2 blocker resolution audit
 ```
 
 ---
 
-## Quickstart & Reproducibility
+## Installation & Reproduction
 
-### 1. Environment Setup
-
-Clone this repository and install the dependencies into a clean Python 3.10 virtual environment:
+### 1. Environment Setup (Tested on Python 3.10.11, NVIDIA CUDA 11.8)
 
 ```bash
 git clone https://github.com/hx010207/Smognet.git
 cd Smognet
 python -m venv .venv
-source .venv/bin/activate  # On Windows: .venv\Scripts\activate
+# Windows: .venv\Scripts\activate  |  Linux/macOS: source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-### 2. NASA FIRMS API Key Configuration (Optional for Satellite Refetching)
+### 2. Reproducing All Phase 2 Experiments and Figures
 
-Precomputed NASA FIRMS daily active fire aggregations (113,557 fire points) are pre-packaged. If you wish to refetch raw MODIS chunks from the NASA FIRMS Area API:
-
-```bash
-cp .env.example .env
-# Edit .env and set your free key from https://firms.modaps.eosdis.nasa.gov/api/map_key/
-export FIRMS_MAP_KEY="your_key_here"
-```
-
-### 3. Data Sources
-
-Raw historical air quality records are provided by the [Central Pollution Control Board (CPCB)](https://cpcb.nic.in/) and surface meteorology by the [NASA POWER API](https://power.larc.nasa.gov/). Raw data files are placed in the `data/` directory:
-* `data/city_day.csv`: Multi-city daily air quality records across India.
-* `data/nasa_power_delhi.csv`: MERRA-2 surface weather assimilation grid for Delhi (28.61°N, 77.21°E).
-* `data/firms_punjab_haryana_daily_2015_2020.csv`: Daily satellite active fire counts and Fire Radiative Power (FRP).
-
-### 4. Running the Full Pipeline
-
-To reproduce all models, degradation experiments, satellite counterfactuals, and generate publication-ready visual assets:
+All permitted datasets (`data/city_day.csv`, `data/nasa_power_delhi.csv`, `data/nasa_power_cities/*.csv`, and `data/firms_punjab_haryana_daily_2015_2020.csv`) are included in `data/`. Run the complete strictly causal Phase 2 suite (preprocessing, 5-fold walk-forward CV, chronological stacking, 50-mask sensor dropout, 5 structured outages, HAC Diebold–Mariano + Holm–Bonferroni tests, split conformal coverage, 7-learner multi-horizon $t+1/t+3/t+7$, causal FIRMS ablation + TreeSHAP, 6-city real-meteorology transfer, and regeneration of Figures 2–5):
 
 ```bash
-python run_all.py
+python reproducibility/run_causal_phase2_pipeline.py
+python reproducibility/generate_figure1_7learner.py
 ```
 
-* **Expected Runtime**: ~3–5 minutes with NVIDIA CUDA GPU acceleration (`torch==2.7.1+cu118`, `xgboost==3.2.0`), or ~15–20 minutes on multi-core CPU.
-* **Instant Evaluation**: Because the trained model checkpoint is committed as [`results/primary_pipeline.pkl`](results/primary_pipeline.pkl), you can run downstream evaluations, diagnostic checks, and figure generations in seconds without retraining from scratch:
-  ```bash
-  python run_enhanced_dropout_experiments.py
-  python firms_evaluation.py
-  python generate_all_publication_results.py
-  ```
-
-### 5. Automated Pre-Submission Concordance Verification
-
-Run the automated consistency verification script to verify 100% numerical and methodological concordance across all repository files:
-
-```bash
-python scripts/verify_metric_consistency.py
-```
-
-Expected output:
-```text
-==============================================================================
- SMOG NET PRE-SUBMISSION METRIC CONCORDANCE AUDIT
-==============================================================================
-[OK] Loaded evaluation_ledger.csv (21 records)
-[OK] M01 Walk-Forward cross-validation matches model_comparison_table.csv exactly
-[OK] M02 (39.16) and M06 (39.04) fixed benchmark values and notes verified
-[OK] M03 (40.43 GPU) and M04 (40.11 CPU) baseline values and notes verified
-[OK] Audit verification record V01 present in ledger
-[OK] Audit verification record V02 present in ledger
-[OK] Audit verification record V03 present in ledger
-[OK] M07-M09 Monte Carlo degradation metrics verified against enhanced_sensor_dropout_metrics.csv
-[OK] M13-M17 Spatial transfer metrics verified against spatial_transfer_table.csv
-[OK] M10-M12 Multi-horizon forecasting metrics verified across files
-[OK] M05 NASA FIRMS satellite evaluation metrics verified across files
-[OK] M18 Conformal prediction interval metrics verified across files
-[OK] Markdown documentation files cross-checked and validated
-
-==============================================================================
- AUDIT RESULT: 0 ERRORS, 0 WARNINGS
-==============================================================================
-
->>> ALL AUDITED METRICS ARE 100% CONCORDANT ACROSS EVERY REPOSITORY FILE! <<<
-```
+*(Optional)* To re-download raw NASA FIRMS MODIS detections from the NASA FIRMS Area API, obtain a free key at `https://firms.modaps.eosdis.nasa.gov/api/map_key/`, set `FIRMS_MAP_KEY` as an environment variable (never commit keys), and run `python fetch_firms_data.py`.
 
 ---
 
-## Manuscript & Documentation Links
+## Data Provenance & Licences
 
-* **Manuscript Summary**: [`manuscript_summary.md`](manuscript_summary.md) provides the full academic research paper prepared for submission to *Scientific Reports*.
-* **Table 1 Model Comparisons**: [`table1_model_comparison.md`](table1_model_comparison.md) details the primary walk-forward benchmark table, multi-horizon dynamics, spatial transfer table, 50-mask degradation metrics, and audited literature comparison table.
-* **Evaluation Ledger**: [`evaluation_ledger.csv`](evaluation_ledger.csv) is the single source of truth mapping all 21 reported metrics to their exact train/val/test date ranges, feature counts, seeds, and generating scripts.
-* **Orientation Guide**: [`summary.md`](summary.md) provides a high-level orientation summary for researchers navigating the repository.
-* **Data & Artifact Archive**: Permanent Zenodo archive repository `10.5281/zenodo.XXXXXXX` [TODO before submission: mint and replace with minted DOI].
+See [`docs/DATA_PROVENANCE_AND_LICENSING.md`](docs/DATA_PROVENANCE_AND_LICENSING.md) for full details:
+
+- **City-level daily air-quality data (`data/city_day.csv`):** Compiled from Central Pollution Control Board (CPCB), Government of India air-quality monitoring records; originally curated and distributed on Kaggle as *Air Quality Data in India (2015–2020)* by Rohan Rao (`https://www.kaggle.com/datasets/rohanrao/air-quality-data-in-india`) under **CC0 1.0 Public Domain**, mirrored at `https://github.com/adityarc19/aqi-india`. Note that `city_day.csv` contains city-level daily aggregates rather than raw individual station telemetry.
+- **Meteorological reanalysis (`data/nasa_power_delhi.csv`, `data/nasa_power_cities/*.csv`):** NASA Prediction of Worldwide Energy Resources (POWER) API (`https://power.larc.nasa.gov/api/temporal/daily/point`, Renewable Energy community, Source Native Resolution Daily Data backed by MERRA-2 `0.5° × 0.625°` reanalysis). Retrieved 2026-09-17 (Delhi) and 2026-11-27 (six transfer cities). Openly redistributable NASA public data with attribution.
+- **Satellite active-fire detections (`data/firms_punjab_haryana_daily_2015_2020.csv`):** Daily aggregated MODIS Standard Processing (`MODIS_SP`, Terra & Aqua) fire counts and Fire Radiative Power (FRP, MW) retrieved via NASA FIRMS / LANCE ESDIS (`https://firms.modaps.eosdis.nasa.gov/`). Open NASA data with attribution.
+- **Software code:** MIT License (see [`LICENSE`](LICENSE)).
 
 ---
 
-## License & Attribution
+## Citation
 
-This project is licensed under the MIT License. See [LICENSE](LICENSE) for details. Ground observation data is distributed under open access via the Central Pollution Control Board (CPCB) of India. Surface meteorology data is provided courtesy of the NASA Langley Research Center POWER Project. Active fire data is provided courtesy of NASA FIRMS / LANCE ESDIS.
+> Jain, H. S., R, A., & K N, A. *Smog Net: Strictly Causal Evaluation of a Multimodal Ensemble for PM2.5 Forecasting Under Telemetry Degradation in Delhi-NCR.* Manuscript prepared for *Scientific Reports* (2026). Code repository: `https://github.com/hx010207/Smognet`.
+
+*A permanent archival DOI will be added here once a Zenodo deposit linked to the published release is minted.*

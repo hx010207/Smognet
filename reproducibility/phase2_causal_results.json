@@ -1,0 +1,1033 @@
+{
+  "dataset_rows": 2009,
+  "walk_forward_cv": {
+    "summary": {
+      "Persistence": {
+        "RMSE_mean": 41.02,
+        "RMSE_std": 7.48,
+        "MAE_mean": 25.85,
+        "MAE_std": 4.17,
+        "R2_mean": 0.7408,
+        "R2_std": 0.0364
+      },
+      "LinearRegression": {
+        "RMSE_mean": 79.12,
+        "RMSE_std": 87.58,
+        "MAE_mean": 35.09,
+        "MAE_std": 20.36,
+        "R2_mean": -0.3301,
+        "R2_std": 2.3617
+      },
+      "RandomForest": {
+        "RMSE_mean": 45.49,
+        "RMSE_std": 16.86,
+        "MAE_mean": 27.4,
+        "MAE_std": 9.27,
+        "R2_mean": 0.694,
+        "R2_std": 0.1148
+      },
+      "GradientBoosting": {
+        "RMSE_mean": 44.21,
+        "RMSE_std": 17.39,
+        "MAE_mean": 27.19,
+        "MAE_std": 9.58,
+        "R2_mean": 0.7098,
+        "R2_std": 0.1248
+      },
+      "XGBoost": {
+        "RMSE_mean": 44.83,
+        "RMSE_std": 18.01,
+        "MAE_mean": 27.07,
+        "MAE_std": 9.12,
+        "R2_mean": 0.702,
+        "R2_std": 0.1332
+      },
+      "TabularMLP": {
+        "RMSE_mean": 50.29,
+        "RMSE_std": 26.55,
+        "MAE_mean": 31.84,
+        "MAE_std": 13.87,
+        "R2_mean": 0.6122,
+        "R2_std": 0.2866
+      },
+      "SequenceLSTM": {
+        "RMSE_mean": 55.86,
+        "RMSE_std": 25.4,
+        "MAE_mean": 35.11,
+        "MAE_std": 13.88,
+        "R2_mean": 0.5338,
+        "R2_std": 0.2682
+      },
+      "BiLSTM_Attn": {
+        "RMSE_mean": 44.36,
+        "RMSE_std": 14.42,
+        "MAE_mean": 28.01,
+        "MAE_std": 6.58,
+        "R2_mean": 0.7072,
+        "R2_std": 0.0858
+      },
+      "CNN_BiLSTM_Attn": {
+        "RMSE_mean": 48.08,
+        "RMSE_std": 15.49,
+        "MAE_mean": 32.04,
+        "MAE_std": 9.5,
+        "R2_mean": 0.6527,
+        "R2_std": 0.1105
+      },
+      "SmogNet": {
+        "RMSE_mean": 44.81,
+        "RMSE_std": 15.6,
+        "MAE_mean": 29.98,
+        "MAE_std": 11.77,
+        "R2_mean": 0.6999,
+        "R2_std": 0.1155
+      }
+    },
+    "per_year": [
+      {
+        "year": 2016,
+        "model": "Persistence",
+        "MAE": 29.79,
+        "RMSE": 44.88,
+        "R2": 0.7979,
+        "MAPE": 23.0,
+        "sMAPE": 21.78
+      },
+      {
+        "year": 2016,
+        "model": "LinearRegression",
+        "MAE": 71.21,
+        "RMSE": 235.27,
+        "R2": -4.5547,
+        "MAPE": 42.94,
+        "sMAPE": 28.98
+      },
+      {
+        "year": 2016,
+        "model": "RandomForest",
+        "MAE": 41.38,
+        "RMSE": 68.76,
+        "R2": 0.5256,
+        "MAPE": 25.82,
+        "sMAPE": 27.73
+      },
+      {
+        "year": 2016,
+        "model": "GradientBoosting",
+        "MAE": 41.46,
+        "RMSE": 67.38,
+        "R2": 0.5444,
+        "MAPE": 26.45,
+        "sMAPE": 28.32
+      },
+      {
+        "year": 2016,
+        "model": "XGBoost",
+        "MAE": 39.93,
+        "RMSE": 68.41,
+        "R2": 0.5304,
+        "MAPE": 24.85,
+        "sMAPE": 26.38
+      },
+      {
+        "year": 2016,
+        "model": "TabularMLP",
+        "MAE": 54.92,
+        "RMSE": 93.73,
+        "R2": 0.1184,
+        "MAPE": 31.41,
+        "sMAPE": 35.65
+      },
+      {
+        "year": 2016,
+        "model": "SequenceLSTM",
+        "MAE": 57.67,
+        "RMSE": 96.18,
+        "R2": 0.0716,
+        "MAPE": 31.62,
+        "sMAPE": 37.99
+      },
+      {
+        "year": 2016,
+        "model": "BiLSTM_Attn",
+        "MAE": 36.28,
+        "RMSE": 62.66,
+        "R2": 0.606,
+        "MAPE": 24.88,
+        "sMAPE": 24.92
+      },
+      {
+        "year": 2016,
+        "model": "CNN_BiLSTM_Attn",
+        "MAE": 41.65,
+        "RMSE": 65.5,
+        "R2": 0.5695,
+        "MAPE": 31.17,
+        "sMAPE": 29.94
+      },
+      {
+        "year": 2016,
+        "model": "SmogNet",
+        "MAE": 42.59,
+        "RMSE": 59.23,
+        "R2": 0.648,
+        "MAPE": 40.48,
+        "sMAPE": 32.01
+      },
+      {
+        "year": 2017,
+        "model": "Persistence",
+        "MAE": 28.36,
+        "RMSE": 46.85,
+        "R2": 0.726,
+        "MAPE": 26.01,
+        "sMAPE": 24.02
+      },
+      {
+        "year": 2017,
+        "model": "LinearRegression",
+        "MAE": 29.47,
+        "RMSE": 48.65,
+        "R2": 0.7046,
+        "MAPE": 30.22,
+        "sMAPE": 25.26
+      },
+      {
+        "year": 2017,
+        "model": "RandomForest",
+        "MAE": 30.33,
+        "RMSE": 54.72,
+        "R2": 0.6263,
+        "MAPE": 29.44,
+        "sMAPE": 25.82
+      },
+      {
+        "year": 2017,
+        "model": "GradientBoosting",
+        "MAE": 31.21,
+        "RMSE": 56.1,
+        "R2": 0.6072,
+        "MAPE": 30.31,
+        "sMAPE": 26.55
+      },
+      {
+        "year": 2017,
+        "model": "XGBoost",
+        "MAE": 31.81,
+        "RMSE": 57.54,
+        "R2": 0.5868,
+        "MAPE": 31.14,
+        "sMAPE": 27.01
+      },
+      {
+        "year": 2017,
+        "model": "TabularMLP",
+        "MAE": 34.38,
+        "RMSE": 56.39,
+        "R2": 0.6031,
+        "MAPE": 40.59,
+        "sMAPE": 30.91
+      },
+      {
+        "year": 2017,
+        "model": "SequenceLSTM",
+        "MAE": 36.98,
+        "RMSE": 60.98,
+        "R2": 0.5359,
+        "MAPE": 42.96,
+        "sMAPE": 33.26
+      },
+      {
+        "year": 2017,
+        "model": "BiLSTM_Attn",
+        "MAE": 33.07,
+        "RMSE": 55.03,
+        "R2": 0.6221,
+        "MAPE": 36.57,
+        "sMAPE": 29.35
+      },
+      {
+        "year": 2017,
+        "model": "CNN_BiLSTM_Attn",
+        "MAE": 43.06,
+        "RMSE": 63.1,
+        "R2": 0.5031,
+        "MAPE": 56.74,
+        "sMAPE": 39.04
+      },
+      {
+        "year": 2017,
+        "model": "SmogNet",
+        "MAE": 42.45,
+        "RMSE": 62.0,
+        "R2": 0.5203,
+        "MAPE": 41.16,
+        "sMAPE": 31.6
+      },
+      {
+        "year": 2018,
+        "model": "Persistence",
+        "MAE": 23.4,
+        "RMSE": 37.52,
+        "R2": 0.7541,
+        "MAPE": 21.92,
+        "sMAPE": 20.74
+      },
+      {
+        "year": 2018,
+        "model": "LinearRegression",
+        "MAE": 24.39,
+        "RMSE": 38.0,
+        "R2": 0.7478,
+        "MAPE": 23.69,
+        "sMAPE": 22.0
+      },
+      {
+        "year": 2018,
+        "model": "RandomForest",
+        "MAE": 21.65,
+        "RMSE": 35.68,
+        "R2": 0.7776,
+        "MAPE": 20.38,
+        "sMAPE": 19.0
+      },
+      {
+        "year": 2018,
+        "model": "GradientBoosting",
+        "MAE": 20.82,
+        "RMSE": 33.33,
+        "R2": 0.806,
+        "MAPE": 20.71,
+        "sMAPE": 18.98
+      },
+      {
+        "year": 2018,
+        "model": "XGBoost",
+        "MAE": 21.49,
+        "RMSE": 34.02,
+        "R2": 0.7978,
+        "MAPE": 21.15,
+        "sMAPE": 19.42
+      },
+      {
+        "year": 2018,
+        "model": "TabularMLP",
+        "MAE": 22.99,
+        "RMSE": 34.92,
+        "R2": 0.787,
+        "MAPE": 22.29,
+        "sMAPE": 20.86
+      },
+      {
+        "year": 2018,
+        "model": "SequenceLSTM",
+        "MAE": 27.26,
+        "RMSE": 41.71,
+        "R2": 0.6961,
+        "MAPE": 24.41,
+        "sMAPE": 24.59
+      },
+      {
+        "year": 2018,
+        "model": "BiLSTM_Attn",
+        "MAE": 25.07,
+        "RMSE": 37.65,
+        "R2": 0.7524,
+        "MAPE": 24.64,
+        "sMAPE": 23.78
+      },
+      {
+        "year": 2018,
+        "model": "CNN_BiLSTM_Attn",
+        "MAE": 25.5,
+        "RMSE": 40.0,
+        "R2": 0.7205,
+        "MAPE": 22.14,
+        "sMAPE": 22.73
+      },
+      {
+        "year": 2018,
+        "model": "SmogNet",
+        "MAE": 21.9,
+        "RMSE": 35.51,
+        "R2": 0.7797,
+        "MAPE": 20.06,
+        "sMAPE": 18.91
+      },
+      {
+        "year": 2019,
+        "model": "Persistence",
+        "MAE": 27.95,
+        "RMSE": 46.38,
+        "R2": 0.7053,
+        "MAPE": 29.36,
+        "sMAPE": 26.33
+      },
+      {
+        "year": 2019,
+        "model": "LinearRegression",
+        "MAE": 27.65,
+        "RMSE": 44.03,
+        "R2": 0.7343,
+        "MAPE": 30.9,
+        "sMAPE": 26.71
+      },
+      {
+        "year": 2019,
+        "model": "RandomForest",
+        "MAE": 26.54,
+        "RMSE": 43.01,
+        "R2": 0.7466,
+        "MAPE": 28.67,
+        "sMAPE": 24.86
+      },
+      {
+        "year": 2019,
+        "model": "GradientBoosting",
+        "MAE": 25.45,
+        "RMSE": 39.87,
+        "R2": 0.7822,
+        "MAPE": 27.65,
+        "sMAPE": 24.25
+      },
+      {
+        "year": 2019,
+        "model": "XGBoost",
+        "MAE": 25.59,
+        "RMSE": 40.4,
+        "R2": 0.7764,
+        "MAPE": 27.56,
+        "sMAPE": 24.27
+      },
+      {
+        "year": 2019,
+        "model": "TabularMLP",
+        "MAE": 25.81,
+        "RMSE": 39.33,
+        "R2": 0.7881,
+        "MAPE": 30.52,
+        "sMAPE": 25.21
+      },
+      {
+        "year": 2019,
+        "model": "SequenceLSTM",
+        "MAE": 32.27,
+        "RMSE": 51.15,
+        "R2": 0.6415,
+        "MAPE": 36.22,
+        "sMAPE": 30.49
+      },
+      {
+        "year": 2019,
+        "model": "BiLSTM_Attn",
+        "MAE": 25.67,
+        "RMSE": 39.96,
+        "R2": 0.7812,
+        "MAPE": 29.77,
+        "sMAPE": 25.43
+      },
+      {
+        "year": 2019,
+        "model": "CNN_BiLSTM_Attn",
+        "MAE": 26.62,
+        "RMSE": 41.76,
+        "R2": 0.761,
+        "MAPE": 27.17,
+        "sMAPE": 24.65
+      },
+      {
+        "year": 2019,
+        "model": "SmogNet",
+        "MAE": 25.31,
+        "RMSE": 41.89,
+        "R2": 0.7596,
+        "MAPE": 27.82,
+        "sMAPE": 23.91
+      },
+      {
+        "year": 2020,
+        "model": "Persistence",
+        "MAE": 19.75,
+        "RMSE": 29.45,
+        "R2": 0.7209,
+        "MAPE": 27.25,
+        "sMAPE": 25.18
+      },
+      {
+        "year": 2020,
+        "model": "LinearRegression",
+        "MAE": 22.75,
+        "RMSE": 29.64,
+        "R2": 0.7173,
+        "MAPE": 41.74,
+        "sMAPE": 31.5
+      },
+      {
+        "year": 2020,
+        "model": "RandomForest",
+        "MAE": 17.12,
+        "RMSE": 25.3,
+        "R2": 0.7941,
+        "MAPE": 26.51,
+        "sMAPE": 22.62
+      },
+      {
+        "year": 2020,
+        "model": "GradientBoosting",
+        "MAE": 17.0,
+        "RMSE": 24.35,
+        "R2": 0.8092,
+        "MAPE": 28.04,
+        "sMAPE": 23.38
+      },
+      {
+        "year": 2020,
+        "model": "XGBoost",
+        "MAE": 16.51,
+        "RMSE": 23.76,
+        "R2": 0.8184,
+        "MAPE": 27.35,
+        "sMAPE": 22.88
+      },
+      {
+        "year": 2020,
+        "model": "TabularMLP",
+        "MAE": 21.08,
+        "RMSE": 27.07,
+        "R2": 0.7642,
+        "MAPE": 38.41,
+        "sMAPE": 29.53
+      },
+      {
+        "year": 2020,
+        "model": "SequenceLSTM",
+        "MAE": 21.37,
+        "RMSE": 29.28,
+        "R2": 0.7241,
+        "MAPE": 36.82,
+        "sMAPE": 29.14
+      },
+      {
+        "year": 2020,
+        "model": "BiLSTM_Attn",
+        "MAE": 19.95,
+        "RMSE": 26.5,
+        "R2": 0.7741,
+        "MAPE": 34.25,
+        "sMAPE": 27.79
+      },
+      {
+        "year": 2020,
+        "model": "CNN_BiLSTM_Attn",
+        "MAE": 23.38,
+        "RMSE": 30.05,
+        "R2": 0.7093,
+        "MAPE": 43.4,
+        "sMAPE": 32.17
+      },
+      {
+        "year": 2020,
+        "model": "SmogNet",
+        "MAE": 17.64,
+        "RMSE": 25.43,
+        "R2": 0.792,
+        "MAPE": 26.93,
+        "sMAPE": 22.93
+      }
+    ],
+    "meta_weights": {
+      "2016": {
+        "XGBoost": 0.1367,
+        "GradientBoosting": 0.2218,
+        "RandomForest": 0.4058,
+        "TabularMLP": 0.0,
+        "SequenceLSTM": 0.106,
+        "BiLSTM_Attn": 0.021,
+        "CNN_BiLSTM_Attn": 0.0,
+        "Intercept": 0.8473
+      },
+      "2017": {
+        "XGBoost": 0.1956,
+        "GradientBoosting": 0.2235,
+        "RandomForest": 0.6975,
+        "TabularMLP": 0.139,
+        "SequenceLSTM": 0.0,
+        "BiLSTM_Attn": 0.0,
+        "CNN_BiLSTM_Attn": 0.0,
+        "Intercept": -0.9956
+      },
+      "2018": {
+        "XGBoost": 0.1735,
+        "GradientBoosting": 0.2363,
+        "RandomForest": 0.6273,
+        "TabularMLP": 0.0221,
+        "SequenceLSTM": 0.0,
+        "BiLSTM_Attn": 0.0,
+        "CNN_BiLSTM_Attn": 0.1475,
+        "Intercept": -0.9431
+      },
+      "2019": {
+        "XGBoost": 0.0502,
+        "GradientBoosting": 0.4838,
+        "RandomForest": 0.5927,
+        "TabularMLP": 0.0,
+        "SequenceLSTM": 0.0,
+        "BiLSTM_Attn": 0.0,
+        "CNN_BiLSTM_Attn": 0.0,
+        "Intercept": -0.5551
+      },
+      "2020": {
+        "XGBoost": 0.2011,
+        "GradientBoosting": 0.2606,
+        "RandomForest": 0.5874,
+        "TabularMLP": 0.0,
+        "SequenceLSTM": 0.0,
+        "BiLSTM_Attn": 0.0,
+        "CNN_BiLSTM_Attn": 0.0775,
+        "Intercept": -0.5569
+      }
+    }
+  },
+  "primary_holdout": {
+    "n_train": 1393,
+    "n_val": 301,
+    "n_test": 301,
+    "train_range": "2015-01-15 to 2018-11-07",
+    "val_range": "2018-11-08 to 2019-09-04",
+    "test_range": "2019-09-05 to 2020-07-01",
+    "meta_weights": {
+      "XGBoost": 0.0988,
+      "GradientBoosting": 0.3174,
+      "RandomForest": 0.6842,
+      "TabularMLP": 0.0,
+      "SequenceLSTM": 0.0,
+      "BiLSTM_Attn": 0.0,
+      "CNN_BiLSTM_Attn": 0.0,
+      "Intercept": -0.4076
+    },
+    "clean_metrics": {
+      "SmogNet": {
+        "MAE": 25.73,
+        "RMSE": 42.1,
+        "R2": 0.7669,
+        "MAPE": 29.45,
+        "sMAPE": 24.66
+      },
+      "XGBoost": {
+        "MAE": 25.08,
+        "RMSE": 39.76,
+        "R2": 0.7921,
+        "MAPE": 28.8,
+        "sMAPE": 24.79
+      },
+      "Persistence": {
+        "MAE": 27.02,
+        "RMSE": 45.59,
+        "R2": 0.7266,
+        "MAPE": 28.08,
+        "sMAPE": 25.86
+      }
+    },
+    "clean_dm_hac_vs_xgb": {
+      "stat": 0.822,
+      "p": 0.4110882315990274
+    },
+    "clean_dm_hac_vs_pers": {
+      "stat": -1.88,
+      "p": 0.0600889733115475
+    },
+    "conformal_clean": {
+      "q95": 79.86,
+      "q90": 60.58,
+      "cov95": 93.36,
+      "width95": 145.2
+    },
+    "dropout": {
+      "joint_coherent": [
+        {
+          "rate_pct": 10,
+          "smognet_rmse": 45.67,
+          "smognet_ci95": 0.66,
+          "xgb_imp_rmse": 46.1,
+          "xgb_imp_ci95": 0.58,
+          "xgb_nan_rmse": 55.36,
+          "xgb_nan_ci95": 0.75,
+          "buf_imp": 0.43,
+          "buf_imp_ci95": 0.33,
+          "buf_nan": 9.68,
+          "buf_nan_ci95": 0.93,
+          "dm_hac_stat": -0.194,
+          "dm_hac_p": 0.8461765428387915,
+          "conformal_cov95": 93.04,
+          "conformal_wid95": 146.9,
+          "dm_hac_p_holm": 0.8461765428387915
+        },
+        {
+          "rate_pct": 25,
+          "smognet_rmse": 52.07,
+          "smognet_ci95": 1.03,
+          "xgb_imp_rmse": 54.56,
+          "xgb_imp_ci95": 0.85,
+          "xgb_nan_rmse": 72.89,
+          "xgb_nan_ci95": 0.8,
+          "buf_imp": 2.49,
+          "buf_imp_ci95": 0.36,
+          "buf_nan": 20.82,
+          "buf_nan_ci95": 1.35,
+          "dm_hac_stat": -1.299,
+          "dm_hac_p": 0.19381513728799593,
+          "conformal_cov95": 91.58,
+          "conformal_wid95": 149.3,
+          "dm_hac_p_holm": 0.38763027457599186
+        },
+        {
+          "rate_pct": 50,
+          "smognet_rmse": 62.76,
+          "smognet_ci95": 0.96,
+          "xgb_imp_rmse": 66.25,
+          "xgb_imp_ci95": 0.76,
+          "xgb_nan_rmse": 94.91,
+          "xgb_nan_ci95": 0.95,
+          "buf_imp": 3.49,
+          "buf_imp_ci95": 0.29,
+          "buf_nan": 32.15,
+          "buf_nan_ci95": 1.43,
+          "dm_hac_stat": -1.977,
+          "dm_hac_p": 0.0480323585337501,
+          "conformal_cov95": 89.46,
+          "conformal_wid95": 153.4,
+          "dm_hac_p_holm": 0.1440970756012503
+        }
+      ],
+      "tabular_only": [
+        {
+          "rate_pct": 10,
+          "smognet_rmse": 45.67,
+          "smognet_ci95": 0.66,
+          "xgb_imp_rmse": 46.1,
+          "xgb_imp_ci95": 0.58,
+          "xgb_nan_rmse": 55.36,
+          "xgb_nan_ci95": 0.75,
+          "buf_imp": 0.43,
+          "buf_imp_ci95": 0.33,
+          "buf_nan": 9.68,
+          "buf_nan_ci95": 0.93,
+          "dm_hac_stat": -0.194,
+          "dm_hac_p": 0.8461765428387915,
+          "conformal_cov95": 93.04,
+          "conformal_wid95": 146.9,
+          "dm_hac_p_holm": 0.8461765428387915
+        },
+        {
+          "rate_pct": 25,
+          "smognet_rmse": 52.07,
+          "smognet_ci95": 1.03,
+          "xgb_imp_rmse": 54.56,
+          "xgb_imp_ci95": 0.85,
+          "xgb_nan_rmse": 72.89,
+          "xgb_nan_ci95": 0.8,
+          "buf_imp": 2.49,
+          "buf_imp_ci95": 0.36,
+          "buf_nan": 20.82,
+          "buf_nan_ci95": 1.35,
+          "dm_hac_stat": -1.299,
+          "dm_hac_p": 0.19381513728799593,
+          "conformal_cov95": 91.58,
+          "conformal_wid95": 149.3,
+          "dm_hac_p_holm": 0.38763027457599186
+        },
+        {
+          "rate_pct": 50,
+          "smognet_rmse": 62.76,
+          "smognet_ci95": 0.96,
+          "xgb_imp_rmse": 66.25,
+          "xgb_imp_ci95": 0.76,
+          "xgb_nan_rmse": 94.91,
+          "xgb_nan_ci95": 0.95,
+          "buf_imp": 3.49,
+          "buf_imp_ci95": 0.29,
+          "buf_nan": 32.15,
+          "buf_nan_ci95": 1.43,
+          "dm_hac_stat": -1.977,
+          "dm_hac_p": 0.0480323585337501,
+          "conformal_cov95": 89.46,
+          "conformal_wid95": 153.4,
+          "dm_hac_p_holm": 0.1440970756012503
+        }
+      ]
+    },
+    "structured_outages": [
+      {
+        "scenario": "Contiguous_3Day_Blackout",
+        "smognet_rmse": 42.32,
+        "xgb_imp_rmse": 39.97,
+        "buf_imp": -2.35,
+        "dm_hac_stat": 0.834,
+        "dm_hac_p": 0.40406511505526455,
+        "conformal_cov95": 93.36
+      },
+      {
+        "scenario": "Contiguous_7Day_Blackout",
+        "smognet_rmse": 42.58,
+        "xgb_imp_rmse": 41.15,
+        "buf_imp": -1.43,
+        "dm_hac_stat": 0.505,
+        "dm_hac_p": 0.6133227031057222,
+        "conformal_cov95": 93.02
+      },
+      {
+        "scenario": "Spatial_Neighbor_Outage_Gurugram",
+        "smognet_rmse": 41.87,
+        "xgb_imp_rmse": 39.94,
+        "buf_imp": -1.93,
+        "dm_hac_stat": 0.593,
+        "dm_hac_p": 0.5529497893958035,
+        "conformal_cov95": 93.36
+      },
+      {
+        "scenario": "Meteorology_Station_Power_Failure",
+        "smognet_rmse": 43.16,
+        "xgb_imp_rmse": 48.69,
+        "buf_imp": 5.53,
+        "dm_hac_stat": -1.838,
+        "dm_hac_p": 0.0660482880869715,
+        "conformal_cov95": 93.69
+      },
+      {
+        "scenario": "Secondary_Pollutant_Analyzer_Failure",
+        "smognet_rmse": 43.24,
+        "xgb_imp_rmse": 41.43,
+        "buf_imp": -1.81,
+        "dm_hac_stat": 0.531,
+        "dm_hac_p": 0.5953210204763497,
+        "conformal_cov95": 93.69
+      }
+    ]
+  },
+  "multi_horizon_7learner": {
+    "t+1": {
+      "Persistence_RMSE_mean": 41.02,
+      "Persistence_RMSE_std": 7.48,
+      "Persistence_R2_mean": 0.7408,
+      "XGBoost_RMSE_mean": 44.83,
+      "XGBoost_RMSE_std": 18.01,
+      "XGBoost_R2_mean": 0.702,
+      "SmogNet_RMSE_mean": 44.81,
+      "SmogNet_RMSE_std": 15.6,
+      "SmogNet_R2_mean": 0.6999
+    },
+    "t+3": {
+      "Persistence_RMSE_mean": 61.74,
+      "Persistence_RMSE_std": 13.14,
+      "Persistence_R2_mean": 0.4099,
+      "XGBoost_RMSE_mean": 55.17,
+      "XGBoost_RMSE_std": 19.08,
+      "XGBoost_R2_mean": 0.5473,
+      "SmogNet_RMSE_mean": 58.75,
+      "SmogNet_RMSE_std": 23.22,
+      "SmogNet_R2_mean": 0.4838
+    },
+    "t+7": {
+      "Persistence_RMSE_mean": 72.94,
+      "Persistence_RMSE_std": 15.92,
+      "Persistence_R2_mean": 0.1813,
+      "XGBoost_RMSE_mean": 57.44,
+      "XGBoost_RMSE_std": 14.55,
+      "XGBoost_R2_mean": 0.5038,
+      "SmogNet_RMSE_mean": 64.09,
+      "SmogNet_RMSE_std": 20.72,
+      "SmogNet_R2_mean": 0.3826
+    }
+  },
+  "firms_causal": {
+    "n_test": 301,
+    "Model_A_Calendar_Only": {
+      "MAE": 25.6,
+      "RMSE": 40.47,
+      "R2": 0.7845,
+      "MAPE": 28.79,
+      "sMAPE": 24.95
+    },
+    "Model_B_FIRMS_Only": {
+      "MAE": 25.6,
+      "RMSE": 40.73,
+      "R2": 0.7818,
+      "MAPE": 29.02,
+      "sMAPE": 24.89
+    },
+    "Model_C_Combined": {
+      "MAE": 24.82,
+      "RMSE": 40.31,
+      "R2": 0.7863,
+      "MAPE": 27.75,
+      "sMAPE": 24.19
+    },
+    "prediction_contrast_ugm3": 23.37,
+    "baseline_zero_fire_ugm3": 76.62,
+    "peak_fire_ugm3": 99.99,
+    "peak_frp_mw": 16724.2,
+    "peak_fire_count": 1112.8,
+    "mean_abs_shap_log_frp": 0.0195,
+    "mean_abs_shap_transport": 0.0115,
+    "mean_abs_shap_calendar": 0.0017,
+    "log_frp_rank": 13
+  },
+  "spatial_transfer_real_meteo": {
+    "Gurugram": {
+      "n_train": 1255,
+      "n_test": 314,
+      "test_range": "2019-08-23 to 2020-07-01",
+      "persistence": {
+        "MAE": 22.25,
+        "RMSE": 38.15,
+        "R2": 0.7003,
+        "MAPE": 28.32,
+        "sMAPE": 25.62
+      },
+      "frozen_delhi_xgb": {
+        "MAE": 21.39,
+        "RMSE": 34.99,
+        "R2": 0.7478,
+        "MAPE": 29.34,
+        "sMAPE": 24.74
+      },
+      "retrained_city_xgb": {
+        "MAE": 22.12,
+        "RMSE": 37.13,
+        "R2": 0.7161,
+        "MAPE": 28.04,
+        "sMAPE": 25.18
+      }
+    },
+    "Lucknow": {
+      "n_train": 1524,
+      "n_test": 382,
+      "test_range": "2019-06-16 to 2020-07-01",
+      "persistence": {
+        "MAE": 17.67,
+        "RMSE": 27.07,
+        "R2": 0.777,
+        "MAPE": 22.89,
+        "sMAPE": 21.19
+      },
+      "frozen_delhi_xgb": {
+        "MAE": 16.51,
+        "RMSE": 24.72,
+        "R2": 0.8139,
+        "MAPE": 22.65,
+        "sMAPE": 21.25
+      },
+      "retrained_city_xgb": {
+        "MAE": 15.79,
+        "RMSE": 22.91,
+        "R2": 0.8402,
+        "MAPE": 21.58,
+        "sMAPE": 19.75
+      }
+    },
+    "Patna": {
+      "n_train": 1238,
+      "n_test": 310,
+      "test_range": "2019-08-27 to 2020-07-01",
+      "persistence": {
+        "MAE": 18.25,
+        "RMSE": 28.26,
+        "R2": 0.8441,
+        "MAPE": 23.63,
+        "sMAPE": 22.25
+      },
+      "frozen_delhi_xgb": {
+        "MAE": 21.43,
+        "RMSE": 29.91,
+        "R2": 0.8255,
+        "MAPE": 32.95,
+        "sMAPE": 26.99
+      },
+      "retrained_city_xgb": {
+        "MAE": 21.49,
+        "RMSE": 29.85,
+        "R2": 0.8261,
+        "MAPE": 34.93,
+        "sMAPE": 27.63
+      }
+    },
+    "Hyderabad": {
+      "n_train": 1512,
+      "n_test": 378,
+      "test_range": "2019-06-20 to 2020-07-01",
+      "persistence": {
+        "MAE": 5.44,
+        "RMSE": 7.61,
+        "R2": 0.8548,
+        "MAPE": 16.91,
+        "sMAPE": 16.41
+      },
+      "frozen_delhi_xgb": {
+        "MAE": 10.47,
+        "RMSE": 12.64,
+        "R2": 0.5993,
+        "MAPE": 47.43,
+        "sMAPE": 32.72
+      },
+      "retrained_city_xgb": {
+        "MAE": 6.0,
+        "RMSE": 8.23,
+        "R2": 0.83,
+        "MAPE": 18.74,
+        "sMAPE": 17.49
+      }
+    },
+    "Bengaluru": {
+      "n_train": 1506,
+      "n_test": 377,
+      "test_range": "2019-06-21 to 2020-07-01",
+      "persistence": {
+        "MAE": 5.88,
+        "RMSE": 8.52,
+        "R2": 0.5891,
+        "MAPE": 21.06,
+        "sMAPE": 19.93
+      },
+      "frozen_delhi_xgb": {
+        "MAE": 10.12,
+        "RMSE": 11.99,
+        "R2": 0.1868,
+        "MAPE": 46.93,
+        "sMAPE": 34.59
+      },
+      "retrained_city_xgb": {
+        "MAE": 6.2,
+        "RMSE": 8.88,
+        "R2": 0.5536,
+        "MAPE": 23.11,
+        "sMAPE": 21.12
+      }
+    },
+    "Chennai": {
+      "n_train": 1513,
+      "n_test": 379,
+      "test_range": "2019-06-19 to 2020-07-01",
+      "persistence": {
+        "MAE": 9.82,
+        "RMSE": 16.8,
+        "R2": 0.3138,
+        "MAPE": 28.51,
+        "sMAPE": 25.64
+      },
+      "frozen_delhi_xgb": {
+        "MAE": 11.22,
+        "RMSE": 15.84,
+        "R2": 0.3901,
+        "MAPE": 43.47,
+        "sMAPE": 32.6
+      },
+      "retrained_city_xgb": {
+        "MAE": 11.22,
+        "RMSE": 15.69,
+        "R2": 0.4015,
+        "MAPE": 42.5,
+        "sMAPE": 32.12
+      }
+    }
+  }
+}
